@@ -1,6 +1,6 @@
 {
   "name": "vera-clip",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "package": "wxt zip",
     "package:firefox": "wxt zip -b firefox",
     "package:all": "npm run package && npm run package:firefox",
-    "check": "tsc --noEmit && vitest run && npm run build && npm run build:firefox"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check": "npm run check:i18n && tsc --noEmit && vitest run && npm run build && npm run build:firefox"
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
