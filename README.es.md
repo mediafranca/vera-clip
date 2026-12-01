@@ -145,7 +145,10 @@ Fuera del primer corte.
 
 El botón de Vera Clip aparece en la barra —puede estar dentro del menú de
 extensiones— y ofrece **Capturar selección**, **Capturar artículo** y
-**Configurar destino**. El menú contextual conserva las dos capturas.
+**Configurar destino**. El menú contextual ofrece las mismas capturas con
+click derecho: sobre texto seleccionado guarda la selección; sin selección,
+guarda el artículo completo. Al capturar, un panel flotante sobre la página
+muestra el contenido para revisar y confirmar sin salir de la pestaña.
 
 Si al enviar la consola muestra `CORS Missing Allow Origin` hacia
 `127.0.0.1:4173`, el navegador no concedió el permiso de red de la extensión:
@@ -153,32 +156,23 @@ quita la extensión y vuelve a cargarla desde una compilación reciente, y en
 `about:addons` → Vera Clip → **Permisos** comprueba que el acceso a
 `127.0.0.1` esté activo.
 
-## Configurar la Vera local
+## Configurar Vera
 
 1. En Vera abre **MCP → Capturas** y pulsa **autorizar Vera Clip**.
 2. Copia el bloque de autorización que Vera muestra una sola vez.
-3. En **Configurar destino** de la extensión, pégalo bajo **Esta Vera local**.
+3. En **Configurar destino** de la extensión, pega la autorización y guarda.
 
-La capacidad sólo permite `POST /captures`: no abre páginas, búsqueda ni
-operaciones generales. Vera Clip no se convierte en otro participante. Cada
-captura se atribuye a la persona propietaria por el canal `import`, con la URL y
-la fecha de la fuente. Para retirar una instalación, olvida su autorización en
-la extensión y revoca la credencial en Vera.
-
-## Configurar un respaldo remoto
-
-Desde **Configurar destino**, guarda:
-
-1. la dirección de Vera Conecta;
-2. el identificador público de la instalación Vera;
-3. una credencial limitada al alcance `capture`.
+La extensión detecta automáticamente si la autorización es directa (Vera local
+o HTTPS) o remota (vía Vera Conecta). La capacidad sólo permite
+`POST /captures`: no abre páginas, búsqueda ni operaciones generales. Vera Clip
+no se convierte en otro participante. Cada captura se atribuye a la persona
+propietaria por el canal `import`, con la URL y la fecha de la fuente.
 
 La extensión sólo tiene autoridad de red sobre Vera local y el relay gobernado
-`conecta.mediafranca.net`; una URL arbitraria se rechaza aunque use HTTPS. La
-credenciales quedan en el almacén privado de la extensión, no en el repositorio
-ni en las capturas. Vera Clip intenta primero la ruta local **autenticada**; si
-no está configurada o esa Vera no responde, usa el respaldo remoto. Si tampoco
-responde, conserva la captura en su cola privada.
+`conecta.mediafranca.net`; una URL arbitraria se rechaza aunque use HTTPS. Las
+credenciales quedan en el almacén privado de la extensión. Para retirar una
+instalación, olvida la autorización en la extensión y revoca la credencial en
+Vera. Si tampoco responde, conserva la captura en su cola privada.
 
 Durante el desarrollo, `npm run dev` abre Chromium y `npm run dev:firefox` abre
 Firefox.

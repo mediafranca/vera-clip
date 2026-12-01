@@ -5,16 +5,19 @@ import { normalizeLocalDelivery, normalizeRemoteDelivery } from '../lib/config';
 
 const draft: CaptureDraft = {
   id: 'stable-capture',
-  kind: 'selection',
-  title: 'Fuente',
-  url: 'https://example.com/article',
+  kind: 'text-selection',
+  source: {
+    url: 'https://example.com/article',
+    title: 'Fuente',
+    capturedAt: '2026-09-16T12:00:00.000Z',
+  },
   content: 'Texto',
-  capturedAt: '2026-09-16T12:00:00.000Z',
+  selection: { exact: 'Texto', prefix: 'antes ', suffix: ' después' },
   status: 'pending',
 };
 
 describe('capture delivery', () => {
-  it('preserva el identificador de idempotencia en la ruta local', async () => {
+  it('sends the v1 envelope with idempotency key on the local route', async () => {
     const calls: Array<[RequestInfo | URL, RequestInit | undefined]> = [];
     const fetcher: typeof fetch = async (input, init) => {
       calls.push([input, init]);
@@ -35,10 +38,21 @@ describe('capture delivery', () => {
         }),
       }),
     ]);
-    expect(JSON.parse(String(calls[0]?.[1]?.body))).toMatchObject({ idempotencyKey: 'stable-capture' });
+    const body = JSON.parse(String(calls[0]?.[1]?.body));
+    expect(body).toMatchObject({
+      schema: 'vera.clip-envelope',
+      version: 1,
+      idempotencyKey: 'stable-capture',
+      kind: 'text-selection',
+      source: { url: 'https://example.com/article', title: 'Fuente' },
+      content: { format: 'markdown', markdown: 'Texto' },
+      assets: [],
+    });
+    expect(body.requestId).toBeDefined();
+    expect(body.selection).toMatchObject({ exact: 'Texto' });
   });
 
-  it('usa el endpoint estrecho y la credencial de captura en Vera Conecta', async () => {
+  it('sends the v1 envelope through Vera Conecta', async () => {
     const calls: Array<[RequestInfo | URL, RequestInit | undefined]> = [];
     const fetcher: typeof fetch = async (input, init) => {
       calls.push([input, init]);
@@ -57,7 +71,8 @@ describe('capture delivery', () => {
         headers: expect.objectContaining({ authorization: 'Bearer capture-secret' }),
       }),
     ]);
-    expect(JSON.parse(String(calls[0]?.[1]?.body))).toMatchObject({ idempotencyKey: 'stable-capture' });
+    const body = JSON.parse(String(calls[0]?.[1]?.body));
+    expect(body).toMatchObject({ schema: 'vera.clip-envelope', version: 1, idempotencyKey: 'stable-capture' });
   });
 });
 

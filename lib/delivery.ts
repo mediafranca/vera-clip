@@ -14,14 +14,20 @@ export interface LocalDelivery {
 
 type Fetcher = typeof fetch;
 
-function envelope(draft: CaptureDraft): Record<string, string> {
+function envelope(draft: CaptureDraft) {
   return {
-    kind: draft.kind,
-    title: draft.title,
-    url: draft.url,
-    content: draft.content,
-    capturedAt: draft.capturedAt,
+    schema: 'vera.clip-envelope',
+    version: 1,
+    requestId: crypto.randomUUID(),
     idempotencyKey: draft.id,
+    kind: draft.kind,
+    source: draft.source,
+    content: {
+      format: 'markdown',
+      markdown: draft.content,
+    },
+    selection: draft.selection ?? null,
+    assets: [],
   };
 }
 

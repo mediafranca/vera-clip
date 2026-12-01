@@ -19,18 +19,18 @@ tool delegated by its owner, not another author.
 
 ## How it works
 
-1. Select text or request the readable article.
-2. Review the content and provenance Vera Clip will send.
-3. Confirm the capture.
+1. Select text or right-click for the readable article.
+2. A floating panel on the page shows what will be sent.
+3. Review and confirm the capture.
 4. Vera Clip tries the authenticated local Vera first.
 5. If configured and the local route is unavailable, it can use
    [Vera Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
 6. Vera records one idempotent capture subtree in the day journal.
 
-Credentials remain in the browser extension's private storage. A local grant
-allows only `POST /captures`; a remote grant is separate and limited to the
-same purpose. Vera Conecta carries the envelope but never becomes a copy of the
-graph.
+Credentials remain in the browser extension's private storage. Paste the
+authorization Vera gives you in the extension's settings page; it detects
+whether the route is local or remote. Vera Conecta carries the envelope but
+never becomes a copy of the graph.
 
 ## Supported browsers
 

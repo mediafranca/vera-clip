@@ -21,7 +21,7 @@ if (!draft) {
   status.textContent = 'No hay una captura para revisar.';
   confirm.disabled = true;
 } else {
-  source.textContent = `${draft.title} · ${draft.url}`;
+  source.textContent = `${draft.source.title} · ${draft.source.url}`;
   content.value = draft.content;
 }
 

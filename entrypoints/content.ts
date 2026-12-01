@@ -1,18 +1,191 @@
 import { Readability } from '@mozilla/readability';
 import TurndownService from 'turndown';
 
+interface PreviewDraft {
+  id: string; kind: string;
+  source: { url: string; title: string; canonicalUrl?: string; siteName?: string; language?: string; capturedAt: string };
+  content: string;
+  selection?: { exact: string; prefix: string; suffix: string };
+  status: string;
+}
+
+const PANEL_ID = 'vera-clip-host';
+
+const PANEL_CSS = `
+:host{all:initial}
+*{box-sizing:border-box;margin:0}
+.panel{width:380px;max-height:80vh;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.12);background:var(--bg);color:var(--text)}
+:host{--bg:#e6ebe9;--text:#454f6e;--dim:#6b7080;--rule:#d1d1d2;--accent:#a84a0b}
+@media(prefers-color-scheme:dark){:host{--bg:#2e0024;--text:#cde0cf;--dim:#a4a696;--rule:#24001c;--accent:#ee895d}}
+.bar{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-bottom:1px solid var(--rule);cursor:grab;user-select:none}
+.bar:active{cursor:grabbing}
+.bar strong{font-size:1rem}
+.bar span{color:var(--dim);font-size:.9rem}
+.spacer{flex:1}
+.x{all:unset;cursor:pointer;padding:.15rem .35rem;font:1.1rem/1 system-ui;color:var(--dim);border-radius:4px}
+.x:hover{background:rgba(128,128,128,.15)}
+.body{padding:.8rem;display:flex;flex-direction:column;gap:.6rem;overflow-y:auto}
+.src{font-size:.78rem;color:var(--dim);overflow-wrap:anywhere}
+textarea{width:100%;height:140px;resize:vertical;padding:.5rem;border:1px solid var(--rule);border-radius:4px;font:.84rem/1.5 system-ui,sans-serif;color:var(--text);background:transparent}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.st{font-size:.82rem;color:var(--accent);min-height:1.2em}
+.act{display:flex;justify-content:flex-end;gap:.5rem}
+button{padding:.45rem .75rem;border:1px solid var(--rule);border-radius:4px;font:600 .84rem system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--text)}
+button:hover{background:rgba(128,128,128,.08)}
+.ok{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.ok:hover{opacity:.9}
+.ok:disabled{opacity:.5;cursor:default}
+`;
+
+function getPageMeta() {
+  return {
+    canonicalUrl: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+    siteName: document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content,
+    language: document.documentElement.lang || undefined,
+  };
+}
+
+function getSelectionContext(): { exact: string; prefix: string; suffix: string } | undefined {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return undefined;
+  const exact = sel.toString();
+  if (!exact.trim()) return undefined;
+
+  const range = sel.getRangeAt(0);
+  const container = range.commonAncestorContainer;
+  const text = container.textContent || '';
+  const idx = text.indexOf(exact);
+  if (idx < 0) return { exact, prefix: '', suffix: '' };
+
+  return {
+    exact,
+    prefix: text.slice(Math.max(0, idx - 150), idx),
+    suffix: text.slice(idx + exact.length, idx + exact.length + 150),
+  };
+}
+
+function showPanel(draft: PreviewDraft): void {
+  document.getElementById(PANEL_ID)?.remove();
+
+  const host = document.createElement('div');
+  host.id = PANEL_ID;
+  host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;top:1rem;right:1rem;';
+  const shadow = host.attachShadow({ mode: 'closed' });
+
+  const style = document.createElement('style');
+  style.textContent = PANEL_CSS;
+  shadow.appendChild(style);
+
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  shadow.appendChild(panel);
+
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.innerHTML = '<strong>Vera</strong><span>Clip</span><div class="spacer"></div>';
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'x';
+  closeBtn.textContent = '✕';
+  closeBtn.title = 'Descartar';
+  bar.appendChild(closeBtn);
+  panel.appendChild(bar);
+
+  const body = document.createElement('div');
+  body.className = 'body';
+
+  const src = document.createElement('p');
+  src.className = 'src';
+  src.textContent = `${draft.source.title} · ${draft.source.url}`;
+  body.appendChild(src);
+
+  const ta = document.createElement('textarea');
+  ta.readOnly = true;
+  ta.value = draft.content;
+  body.appendChild(ta);
+
+  const statusEl = document.createElement('p');
+  statusEl.className = 'st';
+  body.appendChild(statusEl);
+
+  const act = document.createElement('div');
+  act.className = 'act';
+  const discardBtn = document.createElement('button');
+  discardBtn.textContent = 'Descartar';
+  act.appendChild(discardBtn);
+  const confirmBtn = document.createElement('button');
+  confirmBtn.className = 'ok';
+  confirmBtn.textContent = 'Guardar en Vera';
+  act.appendChild(confirmBtn);
+  body.appendChild(act);
+  panel.appendChild(body);
+
+  document.documentElement.appendChild(host);
+
+  let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
+  bar.addEventListener('mousedown', e => {
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    const r = host.getBoundingClientRect();
+    originX = r.left; originY = r.top;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    host.style.left = `${originX + e.clientX - startX}px`;
+    host.style.top = `${originY + e.clientY - startY}px`;
+    host.style.right = 'auto';
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+
+  const escHandler = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { dismiss(); document.removeEventListener('keydown', escHandler); }
+  };
+  document.addEventListener('keydown', escHandler);
+
+  function dismiss() {
+    browser.runtime.sendMessage({ type: 'discard-draft' });
+    host.remove();
+    document.removeEventListener('keydown', escHandler);
+  }
+
+  closeBtn.addEventListener('click', dismiss);
+  discardBtn.addEventListener('click', dismiss);
+
+  confirmBtn.addEventListener('click', async () => {
+    confirmBtn.disabled = true;
+    statusEl.textContent = 'Guardando…';
+    try {
+      const res = await browser.runtime.sendMessage({ type: 'deliver-draft', draft }) as { ok: boolean; message: string };
+      statusEl.textContent = res.message;
+      if (res.ok) setTimeout(() => host.remove(), 1200);
+      else confirmBtn.disabled = false;
+    } catch {
+      statusEl.textContent = 'No se pudo conectar con Vera.';
+      confirmBtn.disabled = false;
+    }
+  });
+}
+
 export default defineContentScript({
   matches: ['<all_urls>'],
   main() {
     browser.runtime.onMessage.addListener(async message => {
       if (message?.type === 'extract-selection') {
-        return { content: window.getSelection()?.toString() ?? '', title: document.title };
+        return {
+          content: window.getSelection()?.toString() ?? '',
+          title: document.title,
+          meta: getPageMeta(),
+          selection: getSelectionContext(),
+        };
       }
       if (message?.type === 'extract-article') {
         const article = new Readability(document.cloneNode(true) as Document).parse();
-        if (!article?.content) return { content: '' };
+        if (!article?.content) return { content: '', meta: getPageMeta() };
         const markdown = new TurndownService().turndown(article.content);
-        return { content: markdown, title: article.title };
+        return { content: markdown, title: article.title, meta: getPageMeta() };
+      }
+      if (message?.type === 'show-preview') {
+        showPanel(message.draft as PreviewDraft);
       }
       return undefined;
     });

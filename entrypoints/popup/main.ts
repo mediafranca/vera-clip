@@ -2,7 +2,7 @@ import './style.css';
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 
-async function capture(kind: 'selection' | 'article'): Promise<void> {
+async function capture(kind: string): Promise<void> {
   status.textContent = 'Preparando…';
   try {
     await browser.runtime.sendMessage({ type: 'capture-current', kind });
@@ -14,6 +14,6 @@ async function capture(kind: 'selection' | 'article'): Promise<void> {
   }
 }
 
-document.querySelector<HTMLButtonElement>('#selection')!.addEventListener('click', () => void capture('selection'));
-document.querySelector<HTMLButtonElement>('#article')!.addEventListener('click', () => void capture('article'));
+document.querySelector<HTMLButtonElement>('#selection')!.addEventListener('click', () => void capture('text-selection'));
+document.querySelector<HTMLButtonElement>('#article')!.addEventListener('click', () => void capture('page'));
 document.querySelector<HTMLButtonElement>('#settings')!.addEventListener('click', () => void browser.runtime.openOptionsPage());

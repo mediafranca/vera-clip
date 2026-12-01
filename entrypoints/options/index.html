@@ -5,30 +5,14 @@
     <header class="topbar"><strong>Vera</strong><span>Clip</span></header>
     <main>
       <p class="eyebrow">CONFIGURACIÓN</p>
-      <h1>Destino de las capturas</h1>
-      <p class="lede">Vera Clip intenta primero la Vera que autorizaste. Sólo usa Vera Conecta cuando configuraste también un respaldo remoto.</p>
-      <section>
-        <h2>Esta Vera</h2>
-        <p>Pide una autorización en <strong>Vera → MCP → Capturas</strong> y pega aquí el bloque completo. Puede ser Vera en este equipo o la misma Vera abierta mediante una dirección HTTPS privada.</p>
-        <form id="local">
-          <label>Autorización de Vera Clip<textarea id="local-authorization" name="localAuthorization" rows="7" spellcheck="false" autocomplete="off" required></textarea></label>
-          <p class="note">Esta capacidad sólo abre la puerta de captura: no permite leer el grafo ni ejecutar otras operaciones.</p>
-          <p id="local-status" role="status"></p>
-          <footer><button id="forget-local" class="quiet" type="button">Olvidar autorización</button><button type="submit">Guardar autorización</button></footer>
-        </form>
-      </section>
-      <section>
-        <h2>Respaldo remoto opcional</h2>
-        <p>Úsalo sólo cuando el navegador no puede llegar directamente a Vera. Conecta transporta el sobre hasta tu instalación mediante otro contrato.</p>
-      <form id="remote">
-        <label>Dirección de Vera Conecta<input id="base-url" name="baseUrl" type="url" value="https://conecta.mediafranca.net" required></label>
-        <label>Identificador de la instalación<input id="installation-id" name="installationId" autocomplete="off" required></label>
-        <label>Credencial de captura<input id="credential" name="credential" type="password" autocomplete="off" required></label>
-        <p class="note">La credencial se guarda en el almacén privado de esta extensión y sólo autoriza capturas.</p>
+      <h1>Mi Vera</h1>
+      <p class="lede">Pega la autorización que Vera te entregó y listo.</p>
+      <form id="auth">
+        <label>Autorización<textarea id="authorization" rows="7" spellcheck="false" autocomplete="off" required></textarea></label>
+        <p class="note">Esta credencial sólo abre la puerta de captura: no permite leer el grafo ni ejecutar otras operaciones.</p>
         <p id="status" role="status"></p>
-        <footer><button id="forget" class="quiet" type="button">Olvidar destino</button><button type="submit">Guardar configuración</button></footer>
+        <footer><button id="forget" class="quiet" type="button">Olvidar</button><button type="submit">Guardar</button></footer>
       </form>
-      </section>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

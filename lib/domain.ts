@@ -1,24 +1,61 @@
-export type CaptureKind = 'selection' | 'article';
+export type CaptureKind = 'text-selection' | 'rich-selection' | 'page';
 export type CaptureStatus = 'preview' | 'pending' | 'accepted';
+
+export interface CaptureSource {
+  url: string;
+  canonicalUrl?: string;
+  title: string;
+  siteName?: string;
+  language?: string;
+  capturedAt: string;
+}
+
+export interface CaptureSelection {
+  exact: string;
+  prefix: string;
+  suffix: string;
+}
 
 export interface CaptureDraft {
   id: string;
   kind: CaptureKind;
-  title: string;
-  url: string;
+  source: CaptureSource;
   content: string;
-  capturedAt: string;
+  selection?: CaptureSelection;
   status: CaptureStatus;
 }
 
 export function createDraft(
-  input: Omit<CaptureDraft, 'id' | 'capturedAt' | 'status'>,
+  input: {
+    kind: CaptureKind;
+    url: string;
+    title: string;
+    content: string;
+    canonicalUrl?: string;
+    siteName?: string;
+    language?: string;
+    selection?: CaptureSelection;
+  },
   now = new Date(),
   id: string = crypto.randomUUID(),
 ): CaptureDraft {
   const content = input.content.trim();
   if (!content) throw new Error('empty_capture');
-  return { ...input, content, id, capturedAt: now.toISOString(), status: 'preview' };
+  return {
+    id,
+    kind: input.kind,
+    source: {
+      url: input.url,
+      canonicalUrl: input.canonicalUrl,
+      title: input.title,
+      siteName: input.siteName,
+      language: input.language,
+      capturedAt: now.toISOString(),
+    },
+    content,
+    selection: input.selection,
+    status: 'preview',
+  };
 }
 
 export function confirmDraft(draft: CaptureDraft): CaptureDraft {
