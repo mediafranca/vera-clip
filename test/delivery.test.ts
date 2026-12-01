@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliverLocally, deliverRemotely } from '../lib/delivery';
+import { deliverLocally, deliverRemotely, resolveAssets, type ResolvedAsset } from '../lib/delivery';
 import type { CaptureDraft } from '../lib/domain';
 import { normalizeLocalDelivery, normalizeRemoteDelivery } from '../lib/config';
 
@@ -74,6 +74,73 @@ describe('capture delivery', () => {
     ]);
     const body = JSON.parse(String(calls[0]?.[1]?.body));
     expect(body).toMatchObject({ schema: 'vera.clip-envelope', version: 1, idempotencyKey: 'stable-capture' });
+  });
+});
+
+describe('asset resolution', () => {
+  it('resolves images and computes sha256', async () => {
+    const png1px = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
+    const fetcher: typeof fetch = async () =>
+      new Response(png1px, { headers: { 'content-type': 'image/png' } });
+
+    const resolved = await resolveAssets(
+      [{ id: 'image-0', sourceUrl: 'https://example.com/photo.png', alternativeText: 'foto' }],
+      fetcher,
+    );
+    expect(resolved).toHaveLength(1);
+    expect(resolved[0]).toMatchObject({
+      id: 'image-0',
+      part: 'asset.image-0',
+      mediaType: 'image/png',
+      filename: 'image-0.png',
+      alternativeText: 'foto',
+    });
+    expect(resolved[0]!.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(resolved[0]!.blob).toBeInstanceOf(Blob);
+  });
+
+  it('skips assets that fail to fetch', async () => {
+    const fetcher: typeof fetch = async () => new Response(null, { status: 404 });
+    const resolved = await resolveAssets(
+      [{ id: 'image-0', sourceUrl: 'https://example.com/gone.png' }],
+      fetcher,
+    );
+    expect(resolved).toHaveLength(0);
+  });
+});
+
+describe('multipart delivery', () => {
+  it('sends FormData when resolved assets are present', async () => {
+    const calls: Array<[RequestInfo | URL, RequestInit | undefined]> = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      calls.push([input, init]);
+      return new Response(null, { status: 202 });
+    };
+    const richDraft: CaptureDraft = {
+      ...draft,
+      kind: 'rich-selection',
+      assets: [{ id: 'image-0', sourceUrl: 'https://example.com/photo.png' }],
+    };
+    const resolved: ResolvedAsset[] = [{
+      id: 'image-0', part: 'asset.image-0', sourceUrl: 'https://example.com/photo.png',
+      mediaType: 'image/png', filename: 'image-0.png', sha256: 'abc'.padEnd(64, '0'),
+      blob: new Blob([new Uint8Array(8)], { type: 'image/png' }),
+    }];
+
+    await expect(deliverLocally(richDraft, {
+      baseUrl: 'http://127.0.0.1:4173', client: 'vera-clip', credential: 'secret',
+    }, resolved, fetcher)).resolves.toBe(true);
+
+    const sentBody = calls[0]?.[1]?.body;
+    expect(sentBody).toBeInstanceOf(FormData);
+    const form = sentBody as FormData;
+    expect(form.has('capture')).toBe(true);
+    expect(form.has('asset.image-0')).toBe(true);
+
+    const headers = calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers['content-type']).toBeUndefined();
   });
 });
 
