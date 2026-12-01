@@ -111,9 +111,11 @@ The three repositories version and test their own contracts independently. An
 integration is compatible only when its cross-repository journey is proven end
 to end.
 
+<div align="center">
+
 ## A MediaFranca initiative
 
-[![MediaFranca](https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg)](https://mediafranca.net/)
+<a href="https://mediafranca.net/"><img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="100" alt="MediaFranca"></a>
 
 Vera, Vera Conecta, and Vera Clip are a
 [MediaFranca](https://mediafranca.net/) initiative: convivial infrastructure
@@ -123,3 +125,5 @@ for sovereign, legible, and portable knowledge.
 [![Discussions](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
 [![Open issues](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
 [![Last commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)
+
+</div>

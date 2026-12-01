@@ -199,9 +199,11 @@ Firefox.
 
 Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
+<div align="center">
+
 ## Una iniciativa de MediaFranca
 
-[![MediaFranca](https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg)](https://mediafranca.net/)
+<a href="https://mediafranca.net/"><img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="100" alt="MediaFranca"></a>
 
 Vera, Vera Conecta y Vera Clip son una iniciativa de
 [MediaFranca](https://mediafranca.net/).
@@ -215,3 +217,5 @@ antes del primer código distribuible.
 [![Discusiones](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
 [![Issues abiertos](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
 [![Último commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)
+
+</div>
