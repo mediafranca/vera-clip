@@ -1,11 +1,6 @@
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
-  <img src="docs/assets/vera-isotipo.svg" width="100" alt="VERA">
-</picture>
-
-</div>
+<p align="center">
+  <img src="docs/assets/vera-favicon.svg" width="100" alt="VERA">
+</p>
 
 [Español](README.es.md)
 
@@ -37,7 +32,7 @@ tool delegated by its owner, not another author.
 4. Review and confirm the capture.
 5. VERA Clip tries the authenticated local VERA first.
 6. If configured and the local route is unavailable, it can use
-   [Vera Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
+   [VERA Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
 7. VERA records one idempotent capture subtree in the day journal.
 
 Captures with images use `multipart/form-data` (one JSON `capture` part plus
@@ -116,26 +111,32 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - [**VERA Clip**](https://github.com/mediafranca/vera-clip) performs the
   deliberate browser capture.
 
-The three repositories version and test their own contracts independently. An
-integration is compatible only when its cross-repository journey is proven end
-to end.
+Their versions evolve independently. A matching number does not assert
+compatibility; the cross-repository journey must work end to end.
+
+## License
+
+VERA Clip is released under [GNU AGPL-3.0-only](LICENSE), consistent with VERA
+and VERA Conecta. The license text will be added before the first distributable
+release.
 
 <div align="center">
 
-## A MediaFranca initiative
+<img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
 
-<a href="https://mediafranca.net/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mf-isotipo-light.svg">
-  <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
-</picture></a>
+<p>
+  <a href="https://github.com/mediafranca/vera">VERA</a> ·
+  <a href="https://github.com/mediafranca/vera-conecta">VERA Conecta</a> ·
+  <a href="https://github.com/mediafranca/vera-clip">VERA Clip</a>
+</p>
 
-VERA, VERA Conecta, and VERA Clip are a
-[MediaFranca](https://mediafranca.net/) initiative: convivial infrastructure
-for sovereign, legible, and portable knowledge.
+<p>Three repositories, one <a href="https://mediafranca.net/">MediaFranca</a> initiative.</p>
 
-[![Version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
-[![Discussions](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
-[![Open issues](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
-[![Last commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)
+<p>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="Version"></a>
+  <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discussions"></a>
+  <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Open issues"></a>
+  <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Last commit"></a>
+</p>
 
 </div>

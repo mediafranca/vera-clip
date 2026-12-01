@@ -1,11 +1,6 @@
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
-  <img src="docs/assets/vera-isotipo.svg" width="100" alt="VERA">
-</picture>
-
-</div>
+<p align="center">
+  <img src="docs/assets/vera-favicon.svg" width="100" alt="VERA">
+</p>
 
 [English](README.md)
 
@@ -208,26 +203,29 @@ Firefox.
 
 Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
+## Licencia
+
+VERA Clip se publica bajo [GNU AGPL-3.0-only](LICENSE), coherente con VERA y
+VERA Conecta. Se añadirá el texto de licencia antes del primer código
+distribuible.
+
 <div align="center">
 
-## Una iniciativa de MediaFranca
+<img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
 
-<a href="https://mediafranca.net/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mf-isotipo-light.svg">
-  <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
-</picture></a>
+<p>
+  <a href="https://github.com/mediafranca/vera">VERA</a> ·
+  <a href="https://github.com/mediafranca/vera-conecta">VERA Conecta</a> ·
+  <a href="https://github.com/mediafranca/vera-clip">VERA Clip</a>
+</p>
 
-VERA, VERA Conecta y VERA Clip son una iniciativa de
-[MediaFranca](https://mediafranca.net/).
+<p>Tres repositorios, una iniciativa de <a href="https://mediafranca.net/">MediaFranca</a>.</p>
 
-## Licencia prevista
-
-GNU AGPLv3, coherente con VERA y VERA Conecta. Se añadirá el texto de licencia
-antes del primer código distribuible.
-
-[![Versión](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
-[![Discusiones](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
-[![Issues abiertos](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
-[![Último commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)
+<p>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="Versión"></a>
+  <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discusiones"></a>
+  <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Issues abiertos"></a>
+  <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Último commit"></a>
+</p>
 
 </div>
