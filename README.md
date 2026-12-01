@@ -1,3 +1,12 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
+  <img src="docs/assets/vera-isotipo.svg" width="100" alt="Vera">
+</picture>
+
+</div>
+
 [Español](README.es.md)
 
 # Vera Clip
@@ -115,7 +124,10 @@ to end.
 
 ## A MediaFranca initiative
 
-<a href="https://mediafranca.net/"><img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="100" alt="MediaFranca"></a>
+<a href="https://mediafranca.net/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mf-isotipo-light.svg">
+  <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
+</picture></a>
 
 Vera, Vera Conecta, and Vera Clip are a
 [MediaFranca](https://mediafranca.net/) initiative: convivial infrastructure

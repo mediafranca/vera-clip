@@ -1,3 +1,12 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
+  <img src="docs/assets/vera-isotipo.svg" width="100" alt="Vera">
+</picture>
+
+</div>
+
 [English](README.md)
 
 # Vera Clip
@@ -203,7 +212,10 @@ Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Una iniciativa de MediaFranca
 
-<a href="https://mediafranca.net/"><img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="100" alt="MediaFranca"></a>
+<a href="https://mediafranca.net/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mf-isotipo-light.svg">
+  <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
+</picture></a>
 
 Vera, Vera Conecta y Vera Clip son una iniciativa de
 [MediaFranca](https://mediafranca.net/).
