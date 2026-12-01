@@ -2,21 +2,21 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
-  <img src="docs/assets/vera-isotipo.svg" width="100" alt="Vera">
+  <img src="docs/assets/vera-isotipo.svg" width="100" alt="VERA">
 </picture>
 
 </div>
 
 [English](README.md)
 
-# Vera Clip
+# VERA Clip
 
 > La documentación viva y más actualizada está en
-> [Vera Clip](https://vera.mediafranca.net/vera-clip/). El repositorio usa el
+> [VERA Clip](https://vera.mediafranca.net/vera-clip/). El repositorio usa el
 > inglés como idioma principal para favorecer su visibilidad internacional.
 
-Vera Clip será una extensión libre para incorporar al grafo de
-[Vera](https://github.com/mediafranca/vera) lo que una persona encuentra en la
+VERA Clip será una extensión libre para incorporar al grafo de
+[VERA](https://github.com/mediafranca/vera) lo que una persona encuentra en la
 web. Toda captura llega primero a la bitácora del día, conserva su procedencia y
 puede reubicarse después como un subárbol sin perder identidad ni historia.
 
@@ -25,11 +25,11 @@ puede reubicarse después como un subárbol sin perder identidad ni historia.
 Primer corte ejecutable en desarrollo. Ya existen compilaciones WebExtensions
 para Chromium y Firefox, botón permanente del navegador, captura por menú
 contextual, extracción de selección o artículo legible, previsualización y cola
-local cuando Vera no responde. La extensión entrega el mismo sobre idempotente a
-Vera local o al endpoint estrecho de Vera Conecta. La ruta local exige una
+local cuando VERA no responde. La extensión entrega el mismo sobre idempotente a
+VERA local o al endpoint estrecho de VERA Conecta. La ruta local exige una
 capacidad delegada y conserva a la persona propietaria como autora de la
 incorporación; el destino remoto se configura aparte como respaldo. La puerta
-canónica `POST /captures` ya existe en Vera.
+canónica `POST /captures` ya existe en VERA.
 
 El primer corte especificado cubre:
 
@@ -37,9 +37,9 @@ El primer corte especificado cubre:
   Firefox;
 - selección de texto y artículo legible;
 - previsualización antes de enviar;
-- entrega directa a Vera local o remota mediante
+- entrega directa a VERA local o remota mediante
   [VERA Conecta](https://github.com/mediafranca/vera-conecta);
-- cola privada en el dispositivo cuando Vera no está disponible;
+- cola privada en el dispositivo cuando VERA no está disponible;
 - credencial revocable con alcance exclusivo de captura;
 - creación atómica e idempotente del subárbol en la bitácora del día.
 
@@ -152,14 +152,14 @@ Fuera del primer corte.
 
 ### Después de instalar
 
-El botón de Vera Clip aparece en la barra —puede estar dentro del menú de
+El botón de VERA Clip aparece en la barra —puede estar dentro del menú de
 extensiones— y ofrece **Capturar selección**, **Capturar artículo** y
 **Configurar destino**. El menú contextual ofrece las mismas capturas con
 click derecho: sobre texto seleccionado guarda la selección; sin selección,
 guarda el artículo completo. Al capturar, un panel flotante sobre la página
 muestra el contenido para revisar y confirmar sin salir de la pestaña.
 
-Vera Clip detecta automáticamente el tipo de captura:
+VERA Clip detecta automáticamente el tipo de captura:
 
 - **text-selection**: la selección es texto plano, sin formato.
 - **rich-selection**: la selección contiene formato o imágenes; el HTML se
@@ -173,37 +173,37 @@ envían como `application/json`.
 Si al enviar la consola muestra `CORS Missing Allow Origin` hacia
 `127.0.0.1:4173`, el navegador no concedió el permiso de red de la extensión:
 quita la extensión y vuelve a cargarla desde una compilación reciente, y en
-`about:addons` → Vera Clip → **Permisos** comprueba que el acceso a
+`about:addons` → VERA Clip → **Permisos** comprueba que el acceso a
 `127.0.0.1` esté activo.
 
-## Configurar Vera
+## Configurar VERA
 
-1. En Vera abre **MCP → Capturas** y pulsa **autorizar Vera Clip**.
-2. Copia el bloque de autorización que Vera muestra una sola vez.
+1. En VERA abre **MCP → Capturas** y pulsa **autorizar VERA Clip**.
+2. Copia el bloque de autorización que VERA muestra una sola vez.
 3. En **Configurar destino** de la extensión, pega la autorización y guarda.
 
-La extensión detecta automáticamente si la autorización es directa (Vera local
-o HTTPS) o remota (vía Vera Conecta). La capacidad sólo permite
-`POST /captures`: no abre páginas, búsqueda ni operaciones generales. Vera Clip
+La extensión detecta automáticamente si la autorización es directa (VERA local
+o HTTPS) o remota (vía VERA Conecta). La capacidad sólo permite
+`POST /captures`: no abre páginas, búsqueda ni operaciones generales. VERA Clip
 no se convierte en otro participante. Cada captura se atribuye a la persona
 propietaria por el canal `import`, con la URL y la fecha de la fuente.
 
-La extensión sólo tiene autoridad de red sobre Vera local y el relay gobernado
+La extensión sólo tiene autoridad de red sobre VERA local y el relay gobernado
 `conecta.mediafranca.net`; una URL arbitraria se rechaza aunque use HTTPS. Las
 credenciales quedan en el almacén privado de la extensión. Para retirar una
 instalación, olvida la autorización en la extensión y revoca la credencial en
-Vera. Si tampoco responde, conserva la captura en su cola privada.
+VERA. Si tampoco responde, conserva la captura en su cola privada.
 
 Durante el desarrollo, `npm run dev` abre Chromium y `npm run dev:firefox` abre
 Firefox.
 
 ## Proyectos relacionados
 
-- [**Vera**](https://github.com/mediafranca/vera) gobierna el corpus y el
+- [**VERA**](https://github.com/mediafranca/vera) gobierna el corpus y el
   endpoint de captura.
-- [**Vera Conecta**](https://github.com/mediafranca/vera-conecta) transporta
+- [**VERA Conecta**](https://github.com/mediafranca/vera-conecta) transporta
   una captura autorizada cuando la ruta local no está disponible.
-- [**Vera Clip**](https://github.com/mediafranca/vera-clip) realiza la captura
+- [**VERA Clip**](https://github.com/mediafranca/vera-clip) realiza la captura
   deliberada desde el navegador.
 
 Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
@@ -217,12 +217,12 @@ Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
   <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
 </picture></a>
 
-Vera, Vera Conecta y Vera Clip son una iniciativa de
+VERA, VERA Conecta y VERA Clip son una iniciativa de
 [MediaFranca](https://mediafranca.net/).
 
 ## Licencia prevista
 
-GNU AGPLv3, coherente con Vera y VERA Conecta. Se añadirá el texto de licencia
+GNU AGPLv3, coherente con VERA y VERA Conecta. Se añadirá el texto de licencia
 antes del primer código distribuible.
 
 [![Versión](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)

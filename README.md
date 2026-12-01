@@ -2,50 +2,50 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vera-isotipo-light.svg">
-  <img src="docs/assets/vera-isotipo.svg" width="100" alt="Vera">
+  <img src="docs/assets/vera-isotipo.svg" width="100" alt="VERA">
 </picture>
 
 </div>
 
 [Español](README.es.md)
 
-# Vera Clip
+# VERA Clip
 
-Vera Clip is the browser companion for [Vera](https://github.com/mediafranca/vera).
+VERA Clip is the browser companion for [VERA](https://github.com/mediafranca/vera).
 It captures a selection or readable article, shows exactly what will be sent,
 and deposits a traceable capture in the person's sovereign library after
 explicit confirmation.
 
 > The living Spanish documentation is the original and most current public
-> source at [Vera Clip](https://vera.mediafranca.net/vera-clip/). This
+> source at [VERA Clip](https://vera.mediafranca.net/vera-clip/). This
 > repository is English-first so its implementation, contracts, and
 > contribution paths remain visible internationally.
 
-Vera Clip does not classify the graph, summarize without being asked, or gain
+VERA Clip does not classify the graph, summarize without being asked, or gain
 general access to the corpus. It receives a narrow, revocable `capture`
-capability. The local Vera remains the authority; the extension is a technical
+capability. The local VERA remains the authority; the extension is a technical
 tool delegated by its owner, not another author.
 
 ## How it works
 
 1. Select text or right-click for the readable article.
-2. Vera Clip auto-detects the capture kind:
+2. VERA Clip auto-detects the capture kind:
    - **text-selection** when the selection is plain text;
    - **rich-selection** when it contains formatting or images (HTML→Markdown);
    - **page** for a full readable article via Readability.
 3. A floating panel on the page shows what will be sent.
 4. Review and confirm the capture.
-5. Vera Clip tries the authenticated local Vera first.
+5. VERA Clip tries the authenticated local VERA first.
 6. If configured and the local route is unavailable, it can use
    [Vera Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
-7. Vera records one idempotent capture subtree in the day journal.
+7. VERA records one idempotent capture subtree in the day journal.
 
 Captures with images use `multipart/form-data` (one JSON `capture` part plus
 one binary part per image); text-only captures use `application/json`.
 
 Credentials remain in the browser extension's private storage. Paste the
-authorization Vera gives you in the extension's settings page; it detects
-whether the route is local or remote. Vera Conecta carries the envelope but
+authorization VERA gives you in the extension's settings page; it detects
+whether the route is local or remote. VERA Conecta carries the envelope but
 never becomes a copy of the graph.
 
 ## Supported browsers
@@ -63,11 +63,11 @@ packages when explicitly configured.
 
 ### Use and discuss the extension
 
-Build or install a published package, connect it to a Vera you control, and use
+Build or install a published package, connect it to a VERA you control, and use
 it for real research or reading. Share questions and experience in
 [Discussions](https://github.com/mediafranca/vera-clip/discussions), and report
 reproducible defects in [Issues](https://github.com/mediafranca/vera-clip/issues).
-There is no signed store release yet; the public Vera page states the current
+There is no signed store release yet; the public VERA page states the current
 installation route instead of pretending that distribution is finished.
 
 ### Work from a live checkout
@@ -95,7 +95,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - no capture happens without a human confirmation;
 - the preview shows content and source before delivery;
 - local access uses a dedicated, revocable capability;
-- remote access accepts only the governed Vera Conecta relay;
+- remote access accepts only the governed VERA Conecta relay;
 - a deterministic capture identifier makes retries idempotent;
 - queued captures stay in private extension storage;
 - selectors and readability extraction never grant corpus search or reading.
@@ -104,16 +104,16 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 - [Product cut](docs/product.md) · [Español](docs/producto.md)
 - [Living Spanish page](https://vera.mediafranca.net/vera-clip/)
-- [Vera capture guide](https://github.com/mediafranca/vera/blob/main/docs/vera-clip.md)
+- [VERA capture guide](https://github.com/mediafranca/vera/blob/main/docs/vera-clip.md)
 - [Versioning](VERSIONING.md)
 
 ## Related projects
 
-- [**Vera**](https://github.com/mediafranca/vera) governs the corpus,
+- [**VERA**](https://github.com/mediafranca/vera) governs the corpus,
   provenance, permissions, and capture endpoint.
-- [**Vera Conecta**](https://github.com/mediafranca/vera-conecta) carries a
+- [**VERA Conecta**](https://github.com/mediafranca/vera-conecta) carries a
   narrowly authorized capture when local access is unavailable.
-- [**Vera Clip**](https://github.com/mediafranca/vera-clip) performs the
+- [**VERA Clip**](https://github.com/mediafranca/vera-clip) performs the
   deliberate browser capture.
 
 The three repositories version and test their own contracts independently. An
@@ -129,7 +129,7 @@ to end.
   <img src="docs/assets/mf-isotipo.svg" width="100" alt="MediaFranca">
 </picture></a>
 
-Vera, Vera Conecta, and Vera Clip are a
+VERA, VERA Conecta, and VERA Clip are a
 [MediaFranca](https://mediafranca.net/) initiative: convivial infrastructure
 for sovereign, legible, and portable knowledge.
 
