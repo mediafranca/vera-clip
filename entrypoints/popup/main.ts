@@ -14,6 +14,6 @@ async function capture(kind: string): Promise<void> {
   }
 }
 
-document.querySelector<HTMLButtonElement>('#selection')!.addEventListener('click', () => void capture('text-selection'));
-document.querySelector<HTMLButtonElement>('#article')!.addEventListener('click', () => void capture('page'));
+document.querySelector<HTMLButtonElement>('#selection')!.addEventListener('click', () => void capture('selection'));
+document.querySelector<HTMLButtonElement>('#article')!.addEventListener('click', () => void capture('article'));
 document.querySelector<HTMLButtonElement>('#settings')!.addEventListener('click', () => void browser.runtime.openOptionsPage());

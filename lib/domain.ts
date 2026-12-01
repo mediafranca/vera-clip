@@ -1,3 +1,4 @@
+export type CaptureAction = 'selection' | 'article';
 export type CaptureKind = 'text-selection' | 'rich-selection' | 'page';
 export type CaptureStatus = 'preview' | 'pending' | 'accepted';
 
@@ -16,12 +17,21 @@ export interface CaptureSelection {
   suffix: string;
 }
 
+export interface CaptureAssetMeta {
+  id: string;
+  sourceUrl: string;
+  alternativeText?: string;
+  width?: number;
+  height?: number;
+}
+
 export interface CaptureDraft {
   id: string;
   kind: CaptureKind;
   source: CaptureSource;
   content: string;
   selection?: CaptureSelection;
+  assets: CaptureAssetMeta[];
   status: CaptureStatus;
 }
 
@@ -35,6 +45,7 @@ export function createDraft(
     siteName?: string;
     language?: string;
     selection?: CaptureSelection;
+    assets?: CaptureAssetMeta[];
   },
   now = new Date(),
   id: string = crypto.randomUUID(),
@@ -54,6 +65,7 @@ export function createDraft(
     },
     content,
     selection: input.selection,
+    assets: input.assets ?? [],
     status: 'preview',
   };
 }

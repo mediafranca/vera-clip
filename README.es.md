@@ -150,6 +150,17 @@ click derecho: sobre texto seleccionado guarda la selección; sin selección,
 guarda el artículo completo. Al capturar, un panel flotante sobre la página
 muestra el contenido para revisar y confirmar sin salir de la pestaña.
 
+Vera Clip detecta automáticamente el tipo de captura:
+
+- **text-selection**: la selección es texto plano, sin formato.
+- **rich-selection**: la selección contiene formato o imágenes; el HTML se
+  convierte a Markdown y las imágenes se adjuntan como activos binarios.
+- **page**: el artículo completo extraído por Readability, con sus imágenes.
+
+Las capturas con imágenes se envían como `multipart/form-data` (una parte JSON
+`capture` más una parte binaria por imagen); las capturas de solo texto se
+envían como `application/json`.
+
 Si al enviar la consola muestra `CORS Missing Allow Origin` hacia
 `127.0.0.1:4173`, el navegador no concedió el permiso de red de la extensión:
 quita la extensión y vuelve a cargarla desde una compilación reciente, y en
@@ -200,7 +211,7 @@ Vera, Vera Conecta y Vera Clip son una iniciativa de
 GNU AGPLv3, coherente con Vera y VERA Conecta. Se añadirá el texto de licencia
 antes del primer código distribuible.
 
-[![Versión](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
 [![Discusiones](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
 [![Issues abiertos](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
 [![Último commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)

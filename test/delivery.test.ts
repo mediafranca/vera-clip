@@ -13,6 +13,7 @@ const draft: CaptureDraft = {
   },
   content: 'Texto',
   selection: { exact: 'Texto', prefix: 'antes ', suffix: ' después' },
+  assets: [],
   status: 'pending',
 };
 
@@ -27,7 +28,7 @@ describe('capture delivery', () => {
       baseUrl: 'http://127.0.0.1:4173',
       client: 'vera-clip',
       credential: 'local-capture-secret',
-    }, fetcher)).resolves.toBe(true);
+    }, [], fetcher)).resolves.toBe(true);
     expect(calls[0]).toEqual([
       'http://127.0.0.1:4173/captures',
       expect.objectContaining({
@@ -62,7 +63,7 @@ describe('capture delivery', () => {
       baseUrl: 'https://conecta.mediafranca.net/',
       installationId: 'vera/uno',
       credential: 'capture-secret',
-    }, fetcher)).resolves.toBe(true);
+    }, [], fetcher)).resolves.toBe(true);
 
     expect(calls[0]).toEqual([
       'https://conecta.mediafranca.net/v/vera%2Funo/captures',

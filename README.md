@@ -20,12 +20,19 @@ tool delegated by its owner, not another author.
 ## How it works
 
 1. Select text or right-click for the readable article.
-2. A floating panel on the page shows what will be sent.
-3. Review and confirm the capture.
-4. Vera Clip tries the authenticated local Vera first.
-5. If configured and the local route is unavailable, it can use
+2. Vera Clip auto-detects the capture kind:
+   - **text-selection** when the selection is plain text;
+   - **rich-selection** when it contains formatting or images (HTML→Markdown);
+   - **page** for a full readable article via Readability.
+3. A floating panel on the page shows what will be sent.
+4. Review and confirm the capture.
+5. Vera Clip tries the authenticated local Vera first.
+6. If configured and the local route is unavailable, it can use
    [Vera Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
-6. Vera records one idempotent capture subtree in the day journal.
+7. Vera records one idempotent capture subtree in the day journal.
+
+Captures with images use `multipart/form-data` (one JSON `capture` part plus
+one binary part per image); text-only captures use `application/json`.
 
 Credentials remain in the browser extension's private storage. Paste the
 authorization Vera gives you in the extension's settings page; it detects
@@ -112,7 +119,7 @@ Vera, Vera Conecta, and Vera Clip are a
 [MediaFranca](https://mediafranca.net/) initiative: convivial infrastructure
 for sovereign, legible, and portable knowledge.
 
-[![Version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
 [![Discussions](https://img.shields.io/github/discussions/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/discussions)
 [![Open issues](https://img.shields.io/github/issues/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/issues)
 [![Last commit](https://img.shields.io/github/last-commit/mediafranca/vera-clip)](https://github.com/mediafranca/vera-clip/commits/main)

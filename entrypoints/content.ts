@@ -6,6 +6,7 @@ interface PreviewDraft {
   source: { url: string; title: string; canonicalUrl?: string; siteName?: string; language?: string; capturedAt: string };
   content: string;
   selection?: { exact: string; prefix: string; suffix: string };
+  assets: Array<{ id: string; sourceUrl: string; alternativeText?: string }>;
   status: string;
 }
 
@@ -29,6 +30,7 @@ const PANEL_CSS = `
 textarea{width:100%;height:140px;resize:vertical;padding:.5rem;border:1px solid var(--rule);border-radius:4px;font:.84rem/1.5 system-ui,sans-serif;color:var(--text);background:transparent}
 textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .st{font-size:.82rem;color:var(--accent);min-height:1.2em}
+.meta{font-size:.75rem;color:var(--dim)}
 .act{display:flex;justify-content:flex-end;gap:.5rem}
 button{padding:.45rem .75rem;border:1px solid var(--rule);border-radius:4px;font:600 .84rem system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--text)}
 button:hover{background:rgba(128,128,128,.08)}
@@ -36,6 +38,8 @@ button:hover{background:rgba(128,128,128,.08)}
 .ok:hover{opacity:.9}
 .ok:disabled{opacity:.5;cursor:default}
 `;
+
+const RICH_SELECTORS = 'a,img,strong,em,b,i,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre,code,figure';
 
 function getPageMeta() {
   return {
@@ -62,6 +66,18 @@ function getSelectionContext(): { exact: string; prefix: string; suffix: string 
     prefix: text.slice(Math.max(0, idx - 150), idx),
     suffix: text.slice(idx + exact.length, idx + exact.length + 150),
   };
+}
+
+function collectImages(container: Element): Array<{ id: string; sourceUrl: string; alternativeText?: string; width?: number; height?: number }> {
+  return Array.from(container.querySelectorAll('img'))
+    .filter(img => img.src && !img.src.startsWith('data:'))
+    .map((img, i) => ({
+      id: `image-${i}`,
+      sourceUrl: img.src,
+      alternativeText: img.alt || undefined,
+      width: img.naturalWidth || undefined,
+      height: img.naturalHeight || undefined,
+    }));
 }
 
 function showPanel(draft: PreviewDraft): void {
@@ -102,6 +118,13 @@ function showPanel(draft: PreviewDraft): void {
   ta.readOnly = true;
   ta.value = draft.content;
   body.appendChild(ta);
+
+  if (draft.assets.length > 0) {
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = `${draft.assets.length} imagen${draft.assets.length > 1 ? 'es' : ''}`;
+    body.appendChild(meta);
+  }
 
   const statusEl = document.createElement('p');
   statusEl.className = 'st';
@@ -171,19 +194,40 @@ export default defineContentScript({
   main() {
     browser.runtime.onMessage.addListener(async message => {
       if (message?.type === 'extract-selection') {
-        return {
-          content: window.getSelection()?.toString() ?? '',
-          title: document.title,
-          meta: getPageMeta(),
-          selection: getSelectionContext(),
-        };
+        const sel = window.getSelection();
+        const plainText = sel?.toString() ?? '';
+        const meta = getPageMeta();
+        const selection = getSelectionContext();
+
+        if (sel && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          const fragment = range.cloneContents();
+          const container = document.createElement('div');
+          container.appendChild(fragment);
+
+          if (container.querySelector(RICH_SELECTORS)) {
+            const markdown = new TurndownService().turndown(container.innerHTML);
+            const images = collectImages(container);
+            return { content: plainText, markdown, title: document.title, meta, selection, images };
+          }
+        }
+
+        return { content: plainText, title: document.title, meta, selection };
       }
+
       if (message?.type === 'extract-article') {
-        const article = new Readability(document.cloneNode(true) as Document).parse();
-        if (!article?.content) return { content: '', meta: getPageMeta() };
+        const meta = getPageMeta();
+        const doc = document.cloneNode(true) as Document;
+        const article = new Readability(doc).parse();
+        if (!article?.content) return { content: '', meta };
+
+        const temp = document.createElement('div');
+        temp.innerHTML = article.content;
+        const images = collectImages(temp);
         const markdown = new TurndownService().turndown(article.content);
-        return { content: markdown, title: article.title, meta: getPageMeta() };
+        return { content: markdown, title: article.title, meta, images };
       }
+
       if (message?.type === 'show-preview') {
         showPanel(message.draft as PreviewDraft);
       }
