@@ -3,57 +3,365 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Descarga e instala Vera Clip para Chromium o Firefox.">
-  <title>Vera Clip — Lleva la web a tu memoria</title>
+  <meta name="description" content="Vera Clip captura selecciones y artículos de la web y los deposita, con su procedencia, en tu propia Vera.">
+  <meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181a18" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Vera Clip — La web, dentro de tu memoria">
+  <meta property="og:description" content="Captura lo que lees y llévalo a tu propia Vera. Local primero, trazable y sin abrir tu corpus.">
+  <meta property="og:type" content="website">
+  <title>Vera Clip — La web, dentro de tu memoria</title>
   <style>
-    :root{color-scheme:light;--ink:#24231f;--muted:#68645b;--paper:#f4f1e9;--card:#fff;--line:#d8d1c3;--accent:#315e47;--accent2:#e5efe8;font:17px/1.55 system-ui,sans-serif}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}main{max-width:960px;margin:auto;padding:64px 24px 96px}header{max-width:720px;margin-bottom:52px}.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.18em;color:var(--accent)}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.6rem,8vw,5.2rem);margin:.15em 0}h2{font-size:1.6rem;margin-top:0}.lead{font-size:1.2rem;color:var(--muted)}.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}.card,.why{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}.button{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:8px;background:var(--accent);color:white;text-decoration:none;font-weight:700}.button:focus-visible,a:focus-visible{outline:3px solid #cf9737;outline-offset:3px}.meta{font-size:.88rem;color:var(--muted)}ol{padding-left:1.4em}li+li{margin-top:.55em}.why{margin-top:24px;background:var(--accent2)}footer{margin-top:42px;color:var(--muted);font-size:.94rem}footer a{color:var(--accent)}code{font-size:.9em}
+    :root {
+      color-scheme: light dark;
+      --paper: #f3f1ea;
+      --paper-raised: #fbfaf6;
+      --ink: #20231f;
+      --muted: #646960;
+      --line: #cbcfc5;
+      --accent: #275b42;
+      --accent-ink: #f7faf6;
+      --wash: #e2ece4;
+      --shadow: 0 20px 60px rgb(31 42 34 / .08);
+      --serif: "Roboto Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      font: 17px/1.58 var(--sans);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #181a18;
+        --paper-raised: #20231f;
+        --ink: #f0f1ec;
+        --muted: #aeb4aa;
+        --line: #3b4039;
+        --accent: #9bc9aa;
+        --accent-ink: #142219;
+        --wash: #25352b;
+        --shadow: 0 24px 70px rgb(0 0 0 / .24);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: inherit; text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #d59a32; outline-offset: 4px; border-radius: 3px; }
+    code { font: .86em/1.4 var(--mono); }
+
+    .page { overflow: hidden; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+    .hero {
+      min-height: min(830px, 94svh);
+      display: grid;
+      place-items: center;
+      padding: 52px 0 88px;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: min(760px, 92vw);
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      opacity: .55;
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; width: min(820px, 100%); }
+    .mark { width: 46px; height: 46px; margin: 0 auto 32px; display: block; color: var(--ink); }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    h1 {
+      max-width: 780px;
+      margin: 0 auto;
+      font: 560 clamp(3.2rem, 9.5vw, 7.4rem)/.92 var(--serif);
+      letter-spacing: -.055em;
+    }
+    .lead {
+      max-width: 680px;
+      margin: 30px auto 0;
+      color: var(--muted);
+      font-size: clamp(1.08rem, 2.2vw, 1.35rem);
+      text-wrap: pretty;
+    }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+    .button svg { width: 18px; height: 18px; }
+    .hero-note { margin: 17px 0 0; color: var(--muted); font-size: .84rem; }
+
+    section { padding: 96px 0; }
+    .section-head { max-width: 720px; margin-bottom: 44px; }
+    .kicker { margin: 0 0 12px; color: var(--accent); font-size: .76rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 0; font: 520 clamp(2.25rem, 5vw, 4.1rem)/1 var(--serif); letter-spacing: -.035em; }
+    .section-intro { margin: 20px 0 0; color: var(--muted); font-size: 1.08rem; text-wrap: pretty; }
+
+    .flow { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .step { padding: 32px 32px 38px 0; }
+    .step + .step { padding-left: 32px; border-left: 1px solid var(--line); }
+    .step-number { color: var(--accent); font: 600 .76rem/1 var(--mono); }
+    h3 { margin: 22px 0 10px; font: 540 1.45rem/1.12 var(--serif); letter-spacing: -.02em; }
+    .step p, .feature p { margin: 0; color: var(--muted); }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .feature {
+      min-height: 220px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper-raised);
+      box-shadow: var(--shadow);
+    }
+    .feature-icon { width: 32px; height: 32px; color: var(--accent); }
+    .feature h3 { margin-top: 38px; }
+
+    .principle { background: var(--wash); }
+    .principle-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
+    .principle-copy { font: 450 clamp(1.65rem, 3vw, 2.55rem)/1.2 var(--serif); letter-spacing: -.025em; }
+    .principle-copy p { margin: 0; }
+    .principle-copy p + p { margin-top: 24px; }
+    .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .facts li { padding: 20px 0; display: grid; grid-template-columns: 138px 1fr; gap: 22px; border-bottom: 1px solid var(--line); }
+    .facts strong { color: var(--accent); font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; }
+    .facts span { color: var(--muted); }
+
+    .downloads { display: grid; grid-template-columns: 1.12fr .88fr; gap: 18px; }
+    .download {
+      position: relative;
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper-raised);
+    }
+    .download.primary { border-color: var(--accent); }
+    .status { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .download h3 { margin: 24px 0 12px; font-size: 2rem; }
+    .download > p { color: var(--muted); }
+    .download .button { margin-top: 14px; }
+    .instructions { margin: 28px 0 0; padding: 22px 0 0 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+    .instructions li + li { margin-top: 7px; }
+    .release-link { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+
+    .closing { padding-bottom: 72px; text-align: center; }
+    .closing h2 { max-width: 780px; margin-inline: auto; }
+    .closing p { max-width: 620px; margin: 22px auto 0; color: var(--muted); }
+
+    footer { padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 620px); }
+      .hero { min-height: 780px; padding-top: 38px; }
+      .hero::before { width: 115vw; }
+      .steps, .feature-grid, .principle-grid, .downloads { grid-template-columns: 1fr; }
+      .step { padding: 26px 0; }
+      .step + .step { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .feature { min-height: 0; }
+      .principle-grid { gap: 42px; }
+      .facts li { grid-template-columns: 1fr; gap: 8px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      section { padding: 72px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <p class="eyebrow">VERA CLIP</p>
-    <h1>Lleva la web a tu memoria.</h1>
-    <p class="lead">Captura una selección o un artículo legible y envíalo a tu propia instalación de Vera, conservando la fuente y sin entregar acceso de lectura a tu grafo.</p>
+<div class="page">
+  <header class="hero">
+    <div class="hero-inner wrap">
+      <svg class="mark" aria-label="Isotipo de Vera" role="img" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="20" r="6"/>
+        <circle cx="32" cy="44" r="6"/>
+        <circle cx="46" cy="20" r="6"/>
+        <line x1="21" y1="25.2" x2="29" y2="38.8"/>
+        <line x1="35" y1="38.8" x2="43" y2="25.2"/>
+      </svg>
+      <p class="eyebrow">Vera Clip</p>
+      <h1>La web, dentro de tu memoria.</h1>
+      <p class="lead">Captura una selección o un artículo legible y llévalo a tu propia Vera. Conserva la fuente, revisa antes de guardar y no concede acceso de lectura a tu corpus.</p>
+      <div class="actions">
+        <a class="button" href="#descargar">Descargar Vera Clip</a>
+        <a class="button secondary" href="https://github.com/mediafranca/vera-clip">Ver el código</a>
+      </div>
+      <p class="hero-note">Software libre · Firefox y navegadores Chromium · Interfaz en español e inglés</p>
+    </div>
   </header>
 
-  <section class="downloads" aria-label="Descargas e instalación">
-    <article class="card">
-      <h2>Chrome, Edge y Brave</h2>
-      <p>Un solo paquete Chromium MV3 para los tres navegadores.</p>
-      <a class="button" href="https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-chromium.zip">Descargar para Chromium</a>
-      <ol>
-        <li>Descomprime el archivo descargado.</li>
-        <li>Abre <code>chrome://extensions</code>, <code>edge://extensions</code> o <code>brave://extensions</code>.</li>
-        <li>Activa el modo para desarrolladores.</li>
-        <li>Elige «Cargar descomprimida» y selecciona la carpeta.</li>
-      </ol>
-    </article>
+  <main>
+    <section class="flow" aria-labelledby="flow-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Un gesto completo</p>
+          <h2 id="flow-title">Encuentra. Revisa. Conserva.</h2>
+          <p class="section-intro">Vera Clip reduce la distancia entre encontrar algo valioso y hacerlo parte de tu memoria, sin decidir por ti cómo debe organizarse.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-number">01</span>
+            <h3>Captura lo que importa</h3>
+            <p>Selecciona un fragmento o pide el artículo legible completo desde el botón de la extensión o el menú contextual.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <h3>Mira antes de escribir</h3>
+            <p>Una previsualización muestra exactamente el texto y la procedencia que llegarán a Vera. Nada se deposita sin confirmación.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <h3>Continúa en tu Vera</h3>
+            <p>La captura aparece como un subárbol editable en la bitácora del día. La fuente queda visible; la ordinatio viene después.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <article class="card">
-      <h2>Firefox</h2>
-      <p>Paquete XPI firmado por Mozilla para autodistribución, sin publicación en AMO.</p>
-      <a class="button" href="https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-firefox.xpi">Descargar para Firefox</a>
-      <ol>
-        <li>Descarga el archivo <code>.xpi</code>.</li>
-        <li>Abre Complementos y temas.</li>
-        <li>En el menú del engranaje, elige «Instalar complemento desde archivo».</li>
-        <li>Selecciona el XPI y confirma los permisos.</li>
-      </ol>
-    </article>
-  </section>
+    <section aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Hecha para Vera</p>
+          <h2 id="features-title">Pequeña por fuera. Cuidadosa por dentro.</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5.5h16M4 10h11M4 14.5h16M4 19h9"/></svg>
+            <h3>Selección o artículo limpio</h3>
+            <p>Conserva una cita precisa o extrae la lectura principal sin menús, anuncios ni ruido de interfaz.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5 11 15l5-6"/><circle cx="12" cy="12" r="9"/></svg>
+            <h3>Procedencia a la vista</h3>
+            <p>Título, URL y momento de captura viajan con el contenido. Una captura externa nunca se disfraza como voz propia.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 12-4.9L19 9M19 12a7 7 0 0 1-12 4.9L5 15"/><path d="M19 5v4h-4M5 19v-4h4"/></svg>
+            <h3>Entrega confiable</h3>
+            <p>La cola conserva pendientes cuando la conexión falla. Los reintentos son idempotentes: recuperar no significa duplicar.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6l-7-3Z"/><path d="M9.5 12 11 13.5l3.5-4"/></svg>
+            <h3>Permiso exclusivo de captura</h3>
+            <p>La credencial puede depositar capturas y leer el diseño público de su Vera. No puede buscar, recorrer ni abrir el corpus.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4z"/><path d="m8 11 2.5 2.5L16 9"/></svg>
+            <h3>Local primero</h3>
+            <p>Habla directamente con la Vera de tu equipo. VERA Conecta puede transportar el sobre cuando trabajas desde otro lugar.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="7"/></svg>
+            <h3>La apariencia de tu Vera</h3>
+            <p>La previsualización adopta los colores y la gramática visual de la Vera conectada. Sigue siendo tu puerta, no una extensión genérica.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-  <section class="why">
-    <h2>¿Por qué no está en una tienda?</h2>
-    <p>Vera es infraestructura personal y soberana. Preferimos que el código, los artefactos y su historial sean inspeccionables en el proyecto, sin convertir una tienda comercial en intermediaria de la instalación. Firefox exige una firma de Mozilla para funcionar en su versión estable; la obtenemos de forma privada como extensión no listada, pero distribuimos el archivo nosotros.</p>
-    <p class="meta">Antes de instalar, el navegador mostrará los permisos necesarios para leer sólo el contenido que decides capturar y comunicarse con Vera.</p>
-  </section>
+    <section class="principle" aria-labelledby="principle-title">
+      <div class="wrap principle-grid">
+        <div>
+          <p class="kicker">Soberanía práctica</p>
+          <h2 id="principle-title">Capturar no es entregar las llaves.</h2>
+        </div>
+        <div>
+          <div class="principle-copy">
+            <p>Vera Clip deposita en la memoria que tú gobiernas.</p>
+            <p>No lee tu grafo, no clasifica con IA y no construye una copia central de lo que guardas.</p>
+          </div>
+          <ul class="facts">
+            <li><strong>Autoridad</strong><span>La autorización nace en tu Vera, tiene alcance <code>capture</code> y puede revocarse desde allí.</span></li>
+            <li><strong>Transporte</strong><span>La ruta local tiene prioridad. El relay es opcional y transporta sobres; no se convierte en corpus.</span></li>
+            <li><strong>Agencia</strong><span>Tú eliges qué capturar y confirmas la escritura. La extensión no vigila páginas ni actúa en segundo plano.</span></li>
+            <li><strong>Código</strong><span>Fuente, historial y artefactos de cada versión permanecen inspeccionables en GitHub.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="descargar" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Descargar</p>
+          <h2 id="download-title">Elige tu navegador.</h2>
+          <p class="section-intro">Por ahora, Firefox es el único canal firmado. Los navegadores Chromium se instalan manualmente desde el paquete publicado en GitHub.</p>
+        </div>
+        <div class="downloads">
+          <article class="download primary">
+            <span class="status">Firma de Mozilla</span>
+            <h3>Firefox y Zen</h3>
+            <p>La distribución estable usa un XPI firmado por Mozilla como extensión no listada. La descarga y su historial viven en GitHub Releases.</p>
+            <a class="button" href="https://github.com/mediafranca/vera-clip/releases/latest">Ir a la última versión</a>
+            <ol class="instructions">
+              <li>Descarga el archivo <code>.xpi</code> firmado de la release.</li>
+              <li>Abre «Complementos y temas» y el menú del engranaje.</li>
+              <li>Elige «Instalar complemento desde archivo» y confirma los permisos.</li>
+            </ol>
+          </article>
+          <article class="download">
+            <span class="status">Instalación manual</span>
+            <h3>Chrome, Edge y Brave</h3>
+            <p>El paquete Chromium MV3 funciona en los tres navegadores. Todavía no está firmado ni publicado en sus tiendas.</p>
+            <a class="button secondary" href="https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-chrome.zip">Descargar paquete Chromium</a>
+            <ol class="instructions">
+              <li>Descomprime el archivo.</li>
+              <li>Abre la página de extensiones y activa el modo para desarrolladores.</li>
+              <li>Elige «Cargar descomprimida» y selecciona la carpeta.</li>
+            </ol>
+          </article>
+        </div>
+        <p class="release-link"><a href="https://github.com/mediafranca/vera-clip/releases">Ver todas las versiones y sus notas</a> · <a href="https://github.com/mediafranca/vera-clip/blob/main/README.es.md">Guía técnica e instalación de desarrollo</a></p>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <h2>Lo que encuentras afuera puede seguir viviendo contigo.</h2>
+        <p>Vera Clip es software libre y forma parte de Vera, una memoria personal soberana, versionable, editable y auditable.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/mediafranca/vera-clip/releases">Explorar las versiones</a>
+          <a class="button secondary" href="https://vera.mediafranca.net">Conocer Vera</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <a href="https://github.com/mediafranca/vera-clip">Código fuente y versiones</a>
-    · Vera Clip es software libre y forma parte del ecosistema de Vera.
+    <div class="wrap footer-inner">
+      <span>Vera Clip · AGPL-3.0 · MediaFranca</span>
+      <nav class="footer-links" aria-label="Enlaces del proyecto">
+        <a href="https://github.com/mediafranca/vera-clip">Código fuente</a>
+        <a href="https://github.com/mediafranca/vera-clip/issues">Problemas y propuestas</a>
+        <a href="https://github.com/mediafranca/vera-clip/releases">Versiones</a>
+      </nav>
+    </div>
   </footer>
-</main>
+</div>
 </body>
 </html>
