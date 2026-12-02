@@ -133,7 +133,7 @@ release.
 <p>Three repositories, one <a href="https://mediafranca.net/">MediaFranca</a> initiative.</p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-blue" alt="Version"></a>
   <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discussions"></a>
   <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Open issues"></a>
   <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Last commit"></a>

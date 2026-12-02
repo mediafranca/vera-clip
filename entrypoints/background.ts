@@ -63,7 +63,7 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
         await discardPreview();
         return { ok: true, message: 'Guardado en tu Vera.' };
       }
-    } catch { /* Vera directa no disponible */ }
+    } catch (err) { console.error('[vera-clip] local delivery failed:', err); }
   }
   const remote = await getRemoteDelivery();
   if (remote) {
@@ -72,33 +72,40 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
         await discardPreview();
         return { ok: true, message: 'Guardado mediante Vera Conecta.' };
       }
-    } catch { /* Relay tampoco disponible */ }
+    } catch (err) { console.error('[vera-clip] remote delivery failed:', err); }
   }
   await queuePending(confirmed);
   return { ok: false, message: 'Vera no está disponible. La captura quedó pendiente.' };
 }
 
 export default defineBackground(() => {
+  console.log('[vera-clip] background loaded');
+
   browser.runtime.onInstalled.addListener(async () => {
+    console.log('[vera-clip] onInstalled fired');
     await browser.contextMenus.removeAll();
     for (const item of items) browser.contextMenus.create(item);
   });
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
+    console.log('[vera-clip] context menu clicked:', info.menuItemId);
     if (!tab?.id || !tab.url || !items.some(item => item.id === info.menuItemId)) return;
     await prepareCapture(tab, info.menuItemId as CaptureAction);
   });
 
   browser.runtime.onMessage.addListener((message) => {
+    console.log('[vera-clip] message received:', message?.type);
     if (message?.type === 'capture-current') {
       return (async () => {
         const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
         if (!tab) throw new Error('active_tab_unavailable');
+        console.log('[vera-clip] preparing capture:', message.kind, tab.url);
         await prepareCapture(tab, message.kind as CaptureAction);
         return { ok: true };
       })();
     }
     if (message?.type === 'deliver-draft') {
+      console.log('[vera-clip] delivering draft:', message.draft?.id);
       return deliverDraft(message.draft as CaptureDraft);
     }
     if (message?.type === 'discard-draft') {

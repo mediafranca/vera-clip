@@ -1,4 +1,4 @@
-import type { CaptureAssetMeta, CaptureDraft } from './domain';
+import type { CaptureAssetMeta, CaptureDraft, CaptureKind } from './domain';
 
 export interface RemoteDelivery {
   baseUrl: string;
@@ -27,15 +27,22 @@ export interface ResolvedAsset {
 
 type Fetcher = typeof fetch;
 
+function captureKindToServerKind(kind: CaptureKind): string {
+  return kind === 'page' ? 'article' : 'selection';
+}
+
 function envelopeJson(draft: CaptureDraft, resolved: ResolvedAsset[]) {
   return {
     schema: 'vera.clip-envelope',
     version: 1,
     requestId: crypto.randomUUID(),
     idempotencyKey: draft.id,
-    kind: draft.kind,
+    kind: captureKindToServerKind(draft.kind),
+    title: draft.source.title,
+    url: draft.source.url,
+    capturedAt: draft.source.capturedAt,
+    content: draft.content,
     source: draft.source,
-    content: { format: 'markdown', markdown: draft.content },
     selection: draft.selection ?? null,
     assets: resolved.map(a => ({
       id: a.id,

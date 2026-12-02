@@ -49,3 +49,23 @@ export async function saveRemoteDelivery(target: RemoteDelivery): Promise<void> 
 export async function clearRemoteDelivery(): Promise<void> {
   await browser.storage.local.remove(REMOTE);
 }
+
+const DESIGN = 'designTokens';
+
+export interface StoredDesign {
+  name: string;
+  tokens: Array<{ name: string; light: string; dark: string }>;
+  common?: Array<{ name: string; light: string; dark: string }>;
+}
+
+export async function saveDesignTokens(design: StoredDesign): Promise<void> {
+  await browser.storage.local.set({ [DESIGN]: design });
+}
+
+export async function getDesignTokens(): Promise<StoredDesign | undefined> {
+  return (await browser.storage.local.get(DESIGN))[DESIGN] as StoredDesign | undefined;
+}
+
+export async function clearDesignTokens(): Promise<void> {
+  await browser.storage.local.remove(DESIGN);
+}

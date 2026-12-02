@@ -16,8 +16,8 @@ const PANEL_CSS = `
 :host{all:initial}
 *{box-sizing:border-box;margin:0}
 .panel{width:380px;max-height:80vh;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.12);background:var(--bg);color:var(--text)}
-:host{--bg:#e6ebe9;--text:#454f6e;--dim:#6b7080;--rule:#d1d1d2;--accent:#a84a0b}
-@media(prefers-color-scheme:dark){:host{--bg:#2e0024;--text:#cde0cf;--dim:#a4a696;--rule:#24001c;--accent:#ee895d}}
+:host{--bg:#edede9;--text:#37483b;--dim:#6b7080;--rule:#00000012;--accent:#bf4040}
+@media(prefers-color-scheme:dark){:host{--bg:#272026;--text:#e7eae1c7;--dim:#a7b49d;--rule:#0a03005c;--accent:#fd8a58}}
 .bar{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-bottom:1px solid var(--rule);cursor:grab;user-select:none}
 .bar:active{cursor:grabbing}
 .bar strong{font-size:1rem}

@@ -2,17 +2,23 @@ import { normalizeLocalDelivery, normalizeRemoteDelivery } from '../../lib/confi
 import {
   clearLocalDelivery,
   clearRemoteDelivery,
+  clearDesignTokens,
   getLocalDelivery,
   getRemoteDelivery,
+  getDesignTokens,
   saveLocalDelivery,
   saveRemoteDelivery,
+  saveDesignTokens,
+  type StoredDesign,
 } from '../../lib/storage';
+import { applyDesignTokens } from '../../lib/design';
 import './style.css';
 
 const form = document.querySelector<HTMLFormElement>('#auth')!;
 const authorization = document.querySelector<HTMLTextAreaElement>('#authorization')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const forget = document.querySelector<HTMLButtonElement>('#forget')!;
+const verify = document.querySelector<HTMLButtonElement>('#verify')!;
 
 async function authorizeVeraOrigin(baseUrl: string): Promise<void> {
   const url = new URL(baseUrl);
@@ -20,10 +26,40 @@ async function authorizeVeraOrigin(baseUrl: string): Promise<void> {
   await browser.permissions.request({ origins: [`${url.origin}/*`] });
 }
 
+async function fetchDesignTokens(baseUrl: string, credential?: string): Promise<StoredDesign | null> {
+  try {
+    const headers: Record<string, string> = {};
+    if (credential) headers.authorization = `Bearer ${credential}`;
+    const res = await fetch(`${baseUrl.replace(/\/$/, '')}/public-designs`, { headers });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data.designTokens) return null;
+    const library = typeof data.designTokens === 'string'
+      ? JSON.parse(data.designTokens) : data.designTokens;
+    const activeId = library.active;
+    const design = library.designs?.find((d: { id: string }) => d.id === activeId);
+    if (!design?.tokens) return null;
+    return { name: design.name, tokens: design.tokens, common: library.common };
+  } catch { return null; }
+}
+
+function getAuthParts(): { baseUrl: string; credential: string } | null {
+  try {
+    const parsed = JSON.parse(authorization.value);
+    const baseUrl = String(parsed.baseUrl ?? parsed.url ?? '');
+    const credential = String(parsed.credential ?? '');
+    if (!baseUrl || !credential) return null;
+    return { baseUrl, credential };
+  } catch { return null; }
+}
+
 const storedLocal = await getLocalDelivery();
 const storedRemote = await getRemoteDelivery();
 if (storedLocal) authorization.value = JSON.stringify(storedLocal, null, 2);
 else if (storedRemote) authorization.value = JSON.stringify(storedRemote, null, 2);
+
+const storedDesign = await getDesignTokens();
+if (storedDesign) applyDesignTokens(storedDesign);
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -41,7 +77,7 @@ form.addEventListener('submit', async event => {
       await saveLocalDelivery(target);
       await clearRemoteDelivery();
       authorization.value = JSON.stringify(target, null, 2);
-      status.textContent = 'Vera configurada.';
+      status.textContent = 'VERA configurada.';
     } else if (parsed.installationId) {
       const target = normalizeRemoteDelivery({
         baseUrl,
@@ -51,18 +87,33 @@ form.addEventListener('submit', async event => {
       await saveRemoteDelivery(target);
       await clearLocalDelivery();
       authorization.value = JSON.stringify(target, null, 2);
-      status.textContent = 'Vera configurada mediante Conecta.';
+      status.textContent = 'VERA configurada mediante Conecta.';
     } else {
       status.textContent = 'Formato no reconocido.';
     }
   } catch {
-    status.textContent = 'Pega la autorización completa entregada por Vera.';
+    status.textContent = 'Pega la autorización completa entregada por VERA.';
+  }
+});
+
+verify.addEventListener('click', async () => {
+  const auth = getAuthParts();
+  if (!auth) { status.textContent = 'Pega primero la autorización.'; return; }
+  status.textContent = 'Verificando…';
+  const design = await fetchDesignTokens(auth.baseUrl, auth.credential);
+  if (design) {
+    await saveDesignTokens(design);
+    applyDesignTokens(design);
+    status.textContent = `Conectada. Diseño «${design.name}» aplicado.`;
+  } else {
+    status.textContent = 'Conexión verificada, pero no se pudo obtener el diseño.';
   }
 });
 
 forget.addEventListener('click', async () => {
   await clearLocalDelivery();
   await clearRemoteDelivery();
+  await clearDesignTokens();
   authorization.value = '';
   status.textContent = 'Autorización olvidada.';
 });

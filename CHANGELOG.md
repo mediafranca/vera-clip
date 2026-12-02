@@ -1,5 +1,38 @@
 # Changelog · Registro de cambios
 
+## [0.3.0] — 2026-12-01
+
+### English
+
+- **Envelope fix**: capture fields (`kind`, `title`, `url`, `capturedAt`,
+  `content`) sent as top-level keys matching the VERA server contract.
+  `kind` maps to `selection` or `article` as the server expects.
+- **Design tokens from VERA**: the options page now has a "Verificar" button
+  that fetches the active design theme from the connected VERA instance
+  (`GET /public-designs` with Bearer auth) and applies it to the extension UI.
+- **Lucienne theme**: default CSS tokens updated to the Lucienne design system.
+- **VERA favicon**: header isotipo replaced with the actual VERA favicon
+  (dark background, visible in both light and dark themes).
+- **Footer**: restructured to match the VERA repo layout (MF logo, three-repo
+  links, license section, badges).
+- **Consistent naming**: all product references normalized to VERA (uppercase).
+
+### Español
+
+- **Corrección del sobre**: campos de captura (`kind`, `title`, `url`,
+  `capturedAt`, `content`) enviados como campos de primer nivel según el
+  contrato del servidor VERA. `kind` se mapea a `selection` o `article`.
+- **Diseño desde VERA**: la página de opciones tiene un botón «Verificar»
+  que trae el tema activo de la instancia VERA conectada
+  (`GET /public-designs` con Bearer auth) y lo aplica a la extensión.
+- **Tema Lucienne**: tokens CSS por defecto actualizados al sistema de diseño
+  Lucienne.
+- **Favicon de VERA**: isotipo reemplazado por el favicon real (fondo oscuro,
+  visible en ambos temas).
+- **Footer**: reestructurado al estilo del repo de VERA (logo MF, links de
+  tres repos, sección de licencia, badges).
+- **Naming consistente**: todas las referencias a VERA normalizadas a mayúsculas.
+
 ## [0.2.0] — 2026-12-01
 
 ### English

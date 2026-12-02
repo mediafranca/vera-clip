@@ -44,9 +44,12 @@ describe('capture delivery', () => {
       schema: 'vera.clip-envelope',
       version: 1,
       idempotencyKey: 'stable-capture',
-      kind: 'text-selection',
+      kind: 'selection',
+      title: 'Fuente',
+      url: 'https://example.com/article',
+      capturedAt: expect.any(String),
+      content: 'Texto',
       source: { url: 'https://example.com/article', title: 'Fuente' },
-      content: { format: 'markdown', markdown: 'Texto' },
       assets: [],
     });
     expect(body.requestId).toBeDefined();
