@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "clip@vera.mediafranca.net": {
+      "updates": [
+        {
+          "version": "0.4.0",
+          "update_link": "https://github.com/mediafranca/vera-clip/releases/download/v0.4.0/vera-clip-firefox-0.4.0.xpi"
+        }
+      ]
+    }
+  }
+}
