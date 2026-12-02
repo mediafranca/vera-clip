@@ -4,11 +4,14 @@ import homepage from '../site/index.html?raw';
 describe('homepage pública', () => {
   it('abre con el isotipo adaptable vigente de Vera', () => {
     expect(homepage).toContain('class="mark"');
-    expect(homepage).toContain('viewBox="0 0 64 64"');
-    expect(homepage).toContain('stroke="currentColor"');
-    expect(homepage).toContain('<circle cx="18" cy="20" r="6"/>');
-    expect(homepage).toContain('<circle cx="32" cy="44" r="6"/>');
-    expect(homepage).toContain('<circle cx="46" cy="20" r="6"/>');
+    expect(homepage).toContain('viewBox="0 0 24 24"');
+    expect(homepage).toContain('M5.88 6.48 12 17.52 18.12 6.48');
+    expect(homepage).toContain('<circle cx="5.88" cy="6.48" r="1.92"/>');
+    expect(homepage).toContain('<circle cx="12" cy="17.52" r="1.92"/>');
+    expect(homepage).toContain('<circle cx="18.12" cy="6.48" r="1.92"/>');
+    expect(homepage).toContain('width: 88px; height: 88px; padding: 10px;');
+    expect(homepage).toContain('color: var(--ink);');
+    expect(homepage).toContain('aria-label="Isotipo de VERA"');
   });
 
   it('explica la capacidad estrecha y el recorrido completo', () => {
@@ -22,7 +25,7 @@ describe('homepage pública', () => {
     expect(homepage).toContain('https://github.com/mediafranca/vera-clip/releases/latest');
     expect(homepage).toContain('https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-chrome.zip');
     expect(homepage).toContain('Firma de Mozilla');
-    expect(homepage).toContain('Instalación manual');
+    expect(homepage).toContain('En revisión · Chrome Web Store');
     expect(homepage).not.toContain('vera-clip-chromium.zip');
   });
 });

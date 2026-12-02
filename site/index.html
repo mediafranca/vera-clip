@@ -72,7 +72,7 @@
       pointer-events: none;
     }
     .hero-inner { position: relative; width: min(820px, 100%); }
-    .mark { width: 46px; height: 46px; margin: 0 auto 32px; display: block; color: var(--ink); }
+    .mark { width: 88px; height: 88px; padding: 10px; margin: 0 auto 42px; display: block; color: var(--ink); }
     .eyebrow {
       margin: 0 0 18px;
       color: var(--accent);
@@ -197,12 +197,11 @@
 <div class="page">
   <header class="hero">
     <div class="hero-inner wrap">
-      <svg class="mark" aria-label="Isotipo de Vera" role="img" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="18" cy="20" r="6"/>
-        <circle cx="32" cy="44" r="6"/>
-        <circle cx="46" cy="20" r="6"/>
-        <line x1="21" y1="25.2" x2="29" y2="38.8"/>
-        <line x1="35" y1="38.8" x2="43" y2="25.2"/>
+      <svg class="mark" aria-label="Isotipo de VERA" role="img" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5.88 6.48 12 17.52 18.12 6.48" fill="none" stroke="currentColor" stroke-width="0.84" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="5.88" cy="6.48" r="1.92"/>
+        <circle cx="12" cy="17.52" r="1.92"/>
+        <circle cx="18.12" cy="6.48" r="1.92"/>
       </svg>
       <p class="eyebrow">Vera Clip</p>
       <h1>La web, dentro de tu memoria.</h1>
@@ -310,13 +309,13 @@
         <div class="section-head">
           <p class="kicker">Descargar</p>
           <h2 id="download-title">Elige tu navegador.</h2>
-          <p class="section-intro">Por ahora, Firefox es el único canal firmado. Los navegadores Chromium se instalan manualmente desde el paquete publicado en GitHub.</p>
+          <p class="section-intro">Por ahora, Firefox es el único canal firmado. Chrome está en revisión para Chrome Web Store; mientras se aprueba, los navegadores Chromium se instalan manualmente desde GitHub.</p>
         </div>
         <div class="downloads">
           <article class="download primary">
             <span class="status">Firma de Mozilla</span>
             <h3>Firefox y Zen</h3>
-            <p>La distribución estable usa un XPI firmado por Mozilla como extensión no listada. La descarga y su historial viven en GitHub Releases.</p>
+            <p>El XPI firmado será el canal estable para Firefox y Zen. Se publicará en GitHub Releases cuando termine la firma de Mozilla; la versión vigente ofrece todavía el ZIP de prueba.</p>
             <a class="button" href="https://github.com/mediafranca/vera-clip/releases/latest">Ir a la última versión</a>
             <ol class="instructions">
               <li>Descarga el archivo <code>.xpi</code> firmado de la release.</li>
@@ -325,9 +324,9 @@
             </ol>
           </article>
           <article class="download">
-            <span class="status">Instalación manual</span>
+            <span class="status">En revisión · Chrome Web Store</span>
             <h3>Chrome, Edge y Brave</h3>
-            <p>El paquete Chromium MV3 funciona en los tres navegadores. Todavía no está firmado ni publicado en sus tiendas.</p>
+            <p>La extensión para Chrome ya está en revisión en Chrome Web Store. El mismo paquete MV3 funciona en Edge y Brave; hasta su aprobación se instala manualmente.</p>
             <a class="button secondary" href="https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-chrome.zip">Descargar paquete Chromium</a>
             <ol class="instructions">
               <li>Descomprime el archivo.</li>
