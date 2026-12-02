@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/vera-favicon.svg" width="100" alt="VERA">
+  <img src="docs/assets/vera-favicon.svg" width="112" alt="VERA">
 </p>
 
-[English](README.md)
-
 # VERA Clip
+
+*[English](README.md) · Español*
 
 > La documentación viva y más actualizada está en
 > [VERA Clip](https://vera.mediafranca.net/vera-clip/). El repositorio usa el
@@ -206,26 +206,34 @@ Las reglas para colaborar están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 ## Licencia
 
 VERA Clip se publica bajo [GNU AGPL-3.0-only](LICENSE), coherente con VERA y
-VERA Conecta. Se añadirá el texto de licencia antes del primer código
-distribuible.
+VERA Conecta.
+
+<p align="center">
+  <img src="docs/assets/raised-fist.svg" width="104" alt="Puño alzado">
+</p>
+
+<p align="center"><strong>Soberanía digital</strong></p>
+
+<p align="center">
+  <small>Puño alzado: Eugenio Hansen, OFS — trabajo propio,
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, vía
+  <a href="https://commons.wikimedia.org/w/index.php?curid=65787095">Wikimedia Commons</a>.</small>
+</p>
 
 <div align="center">
-
-<img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
-
-<p>
-  <a href="https://github.com/mediafranca/vera">VERA</a> ·
-  <a href="https://github.com/mediafranca/vera-conecta">VERA Conecta</a> ·
-  <a href="https://github.com/mediafranca/vera-clip">VERA Clip</a>
-</p>
-
-<p>Tres repositorios, una iniciativa de <a href="https://mediafranca.net/">MediaFranca</a>.</p>
-
-<p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="Versión"></a>
-  <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discusiones"></a>
-  <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Issues abiertos"></a>
-  <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Último commit"></a>
-</p>
-
+  <img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
+  <p>
+    <a href="https://github.com/mediafranca/vera">VERA</a> ·
+    <a href="https://github.com/mediafranca/vera-conecta">VERA Conecta</a> ·
+    <a href="https://github.com/mediafranca/vera-clip">VERA Clip</a>
+  </p>
+  <p>Tres repositorios, una iniciativa de <a href="https://mediafranca.net/">MediaFranca</a>.</p>
+  <p>
+    <a href="https://github.com/mediafranca/vera-clip/actions/workflows/ci.yml"><img src="https://github.com/mediafranca/vera-clip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/mediafranca/vera-clip/releases"><img src="https://img.shields.io/github/v/release/mediafranca/vera-clip?include_prereleases" alt="GitHub release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/mediafranca/vera-clip" alt="Licencia"></a>
+    <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discusiones"></a>
+    <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Issues abiertos"></a>
+    <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Último commit"></a>
+  </p>
 </div>
