@@ -1,5 +1,25 @@
 # Changelog · Registro de cambios
 
+## [0.4.0] — 2026-12-02
+
+### English
+
+- **Internationalization (i18n)**: all UI strings externalized into
+  `_locales/es/messages.json` and `_locales/en/messages.json`. The extension
+  adapts to the browser's language (default: Spanish).
+- **Extension metadata**: `homepage_url` points to the GitHub repository;
+  `update_url` for Firefox auto-updates via `updates.json`.
+- **Consistent naming**: all remaining UI strings use VERA (uppercase).
+
+### Español
+
+- **Internacionalización (i18n)**: todos los textos de la interfaz
+  externalizados en `_locales/es/messages.json` y `_locales/en/messages.json`.
+  La extensión se adapta al idioma del navegador (por defecto: español).
+- **Metadatos de extensión**: `homepage_url` apunta al repositorio en GitHub;
+  `update_url` para actualizaciones automáticas en Firefox vía `updates.json`.
+- **Naming consistente**: todos los textos de la interfaz usan VERA (mayúsculas).
+
 ## [0.3.0] — 2026-12-01
 
 ### English

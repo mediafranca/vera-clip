@@ -222,7 +222,7 @@ distribuible.
 <p>Tres repositorios, una iniciativa de <a href="https://mediafranca.net/">MediaFranca</a>.</p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-blue" alt="Versión"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="Versión"></a>
   <a href="https://github.com/mediafranca/vera-clip/discussions"><img src="https://img.shields.io/github/discussions/mediafranca/vera-clip" alt="Discusiones"></a>
   <a href="https://github.com/mediafranca/vera-clip/issues"><img src="https://img.shields.io/github/issues/mediafranca/vera-clip" alt="Issues abiertos"></a>
   <a href="https://github.com/mediafranca/vera-clip/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/vera-clip" alt="Último commit"></a>

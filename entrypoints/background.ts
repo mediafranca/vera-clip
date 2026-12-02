@@ -8,9 +8,10 @@ import {
   savePreview,
 } from '../lib/storage';
 
+const m = browser.i18n.getMessage;
 const items: Array<{ id: CaptureAction; title: string; contexts: browser.contextMenus.ContextType[] }> = [
-  { id: 'selection', title: 'Guardar selección en Vera', contexts: ['selection'] },
-  { id: 'article', title: 'Guardar artículo en Vera', contexts: ['page'] },
+  { id: 'selection', title: m('contextSelection'), contexts: ['selection'] },
+  { id: 'article', title: m('contextArticle'), contexts: ['page'] },
 ];
 
 async function prepareCapture(tab: browser.tabs.Tab, action: CaptureAction): Promise<void> {
@@ -61,7 +62,7 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
     try {
       if (await deliverLocally(confirmed, local, resolved)) {
         await discardPreview();
-        return { ok: true, message: 'Guardado en tu Vera.' };
+        return { ok: true, message: m('deliveredLocal') };
       }
     } catch (err) { console.error('[vera-clip] local delivery failed:', err); }
   }
@@ -70,12 +71,12 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
     try {
       if (await deliverRemotely(confirmed, remote, resolved)) {
         await discardPreview();
-        return { ok: true, message: 'Guardado mediante Vera Conecta.' };
+        return { ok: true, message: m('deliveredRelay') };
       }
     } catch (err) { console.error('[vera-clip] remote delivery failed:', err); }
   }
   await queuePending(confirmed);
-  return { ok: false, message: 'Vera no está disponible. La captura quedó pendiente.' };
+  return { ok: false, message: m('deliveryQueued') };
 }
 
 export default defineBackground(() => {

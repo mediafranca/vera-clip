@@ -98,11 +98,11 @@ function showPanel(draft: PreviewDraft): void {
 
   const bar = document.createElement('div');
   bar.className = 'bar';
-  bar.innerHTML = '<strong>Vera</strong><span>Clip</span><div class="spacer"></div>';
+  bar.innerHTML = '<strong>VERA</strong><span>Clip</span><div class="spacer"></div>';
   const closeBtn = document.createElement('button');
   closeBtn.className = 'x';
   closeBtn.textContent = '✕';
-  closeBtn.title = 'Descartar';
+  closeBtn.title = browser.i18n.getMessage('panelDiscard');
   bar.appendChild(closeBtn);
   panel.appendChild(bar);
 
@@ -122,7 +122,10 @@ function showPanel(draft: PreviewDraft): void {
   if (draft.assets.length > 0) {
     const meta = document.createElement('p');
     meta.className = 'meta';
-    meta.textContent = `${draft.assets.length} imagen${draft.assets.length > 1 ? 'es' : ''}`;
+    meta.textContent = browser.i18n.getMessage(
+      draft.assets.length > 1 ? 'panelImagesPlural' : 'panelImages',
+      [String(draft.assets.length)],
+    );
     body.appendChild(meta);
   }
 
@@ -133,11 +136,11 @@ function showPanel(draft: PreviewDraft): void {
   const act = document.createElement('div');
   act.className = 'act';
   const discardBtn = document.createElement('button');
-  discardBtn.textContent = 'Descartar';
+  discardBtn.textContent = browser.i18n.getMessage('panelDiscard');
   act.appendChild(discardBtn);
   const confirmBtn = document.createElement('button');
   confirmBtn.className = 'ok';
-  confirmBtn.textContent = 'Guardar en Vera';
+  confirmBtn.textContent = browser.i18n.getMessage('panelConfirm');
   act.appendChild(confirmBtn);
   body.appendChild(act);
   panel.appendChild(body);
@@ -176,14 +179,14 @@ function showPanel(draft: PreviewDraft): void {
 
   confirmBtn.addEventListener('click', async () => {
     confirmBtn.disabled = true;
-    statusEl.textContent = 'Guardando…';
+    statusEl.textContent = browser.i18n.getMessage('panelSaving');
     try {
       const res = await browser.runtime.sendMessage({ type: 'deliver-draft', draft }) as { ok: boolean; message: string };
       statusEl.textContent = res.message;
       if (res.ok) setTimeout(() => host.remove(), 1200);
       else confirmBtn.disabled = false;
     } catch {
-      statusEl.textContent = 'No se pudo conectar con Vera.';
+      statusEl.textContent = browser.i18n.getMessage('panelError');
       confirmBtn.disabled = false;
     }
   });

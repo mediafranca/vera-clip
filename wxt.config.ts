@@ -7,8 +7,10 @@ export default defineConfig({
     sourcesTemplate: '{{name}}-sources.zip',
   },
   manifest: ({ browser }) => ({
-    name: 'Vera Clip',
-    description: 'Captura selecciones y artículos legibles en Vera.',
+    name: '__MSG_extensionName__',
+    description: '__MSG_extensionDescription__',
+    default_locale: 'es',
+    homepage_url: 'https://github.com/mediafranca/vera-clip',
     permissions: ['activeTab', 'contextMenus', 'storage'],
     host_permissions: [
       'http://127.0.0.1:4173/*',
@@ -19,7 +21,7 @@ export default defineConfig({
       ? { optional_permissions: ['https://*/*'] }
       : { optional_host_permissions: ['https://*/*'] }),
     action: {
-      default_title: 'Capturar en Vera',
+      default_title: '__MSG_captureSelection__',
       default_icon: {
         16: 'icon-16.png',
         32: 'icon-32.png',
@@ -39,6 +41,7 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'clip@vera.mediafranca.net',
+          update_url: 'https://mediafranca.github.io/vera-clip/updates.json',
           data_collection_permissions: {
             required: ['websiteContent', 'websiteActivity'],
           },

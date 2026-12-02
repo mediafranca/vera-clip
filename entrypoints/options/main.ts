@@ -14,6 +14,17 @@ import {
 import { applyDesignTokens } from '../../lib/design';
 import './style.css';
 
+const m = browser.i18n.getMessage;
+
+document.querySelector<HTMLParagraphElement>('#eyebrow')!.textContent = m('optionsEyebrow');
+document.querySelector<HTMLHeadingElement>('#heading')!.textContent = m('optionsHeading');
+document.querySelector<HTMLParagraphElement>('#lede')!.textContent = m('optionsLede');
+document.querySelector<HTMLLabelElement>('#auth-label')!.prepend(m('authLabel'));
+document.querySelector<HTMLParagraphElement>('#auth-note')!.textContent = m('authNote');
+document.querySelector<HTMLButtonElement>('#forget')!.textContent = m('forget');
+document.querySelector<HTMLButtonElement>('#verify')!.textContent = m('verify');
+document.querySelector<HTMLButtonElement>('#save')!.textContent = m('save');
+
 const form = document.querySelector<HTMLFormElement>('#auth')!;
 const authorization = document.querySelector<HTMLTextAreaElement>('#authorization')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -77,7 +88,7 @@ form.addEventListener('submit', async event => {
       await saveLocalDelivery(target);
       await clearRemoteDelivery();
       authorization.value = JSON.stringify(target, null, 2);
-      status.textContent = 'VERA configurada.';
+      status.textContent = m('configuredLocal');
     } else if (parsed.installationId) {
       const target = normalizeRemoteDelivery({
         baseUrl,
@@ -87,26 +98,26 @@ form.addEventListener('submit', async event => {
       await saveRemoteDelivery(target);
       await clearLocalDelivery();
       authorization.value = JSON.stringify(target, null, 2);
-      status.textContent = 'VERA configurada mediante Conecta.';
+      status.textContent = m('configuredRelay');
     } else {
-      status.textContent = 'Formato no reconocido.';
+      status.textContent = m('formatUnknown');
     }
   } catch {
-    status.textContent = 'Pega la autorización completa entregada por VERA.';
+    status.textContent = m('pasteAuth');
   }
 });
 
 verify.addEventListener('click', async () => {
   const auth = getAuthParts();
-  if (!auth) { status.textContent = 'Pega primero la autorización.'; return; }
-  status.textContent = 'Verificando…';
+  if (!auth) { status.textContent = m('pasteFirst'); return; }
+  status.textContent = m('verifying');
   const design = await fetchDesignTokens(auth.baseUrl, auth.credential);
   if (design) {
     await saveDesignTokens(design);
     applyDesignTokens(design);
-    status.textContent = `Conectada. Diseño «${design.name}» aplicado.`;
+    status.textContent = m('designApplied', [design.name]);
   } else {
-    status.textContent = 'Conexión verificada, pero no se pudo obtener el diseño.';
+    status.textContent = m('designFailed');
   }
 });
 
@@ -115,5 +126,5 @@ forget.addEventListener('click', async () => {
   await clearRemoteDelivery();
   await clearDesignTokens();
   authorization.value = '';
-  status.textContent = 'Autorización olvidada.';
+  status.textContent = m('forgotten');
 });

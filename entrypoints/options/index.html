@@ -1,17 +1,21 @@
 <!doctype html>
-<html lang="es">
-  <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configurar VERA Clip</title></head>
+<html>
+  <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERA Clip</title></head>
   <body>
     <header class="topbar"><strong>VERA</strong><span>Clip</span></header>
     <main>
-      <p class="eyebrow">CONFIGURACIÓN</p>
-      <h1>Mi VERA</h1>
-      <p class="lede">Pega la autorización que VERA te entregó. Luego verifica la conexión para traer el diseño.</p>
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="heading"></h1>
+      <p class="lede" id="lede"></p>
       <form id="auth">
-        <label>Autorización<textarea id="authorization" rows="7" spellcheck="false" autocomplete="off" required></textarea></label>
-        <p class="note">Esta credencial sólo abre la puerta de captura: no permite leer el grafo ni ejecutar otras operaciones.</p>
+        <label id="auth-label"><textarea id="authorization" rows="7" spellcheck="false" autocomplete="off" required></textarea></label>
+        <p class="note" id="auth-note"></p>
         <p id="status" role="status"></p>
-        <footer><button id="forget" class="quiet" type="button">Olvidar</button><button id="verify" class="quiet" type="button">Verificar</button><button type="submit">Guardar</button></footer>
+        <footer>
+          <button id="forget" class="quiet" type="button"></button>
+          <button id="verify" class="quiet" type="button"></button>
+          <button id="save" type="submit"></button>
+        </footer>
       </form>
     </main>
     <script type="module" src="./main.ts"></script>
