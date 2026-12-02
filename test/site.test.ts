@@ -10,6 +10,8 @@ describe('homepage pública', () => {
     expect(homepage).toContain('<circle cx="12" cy="17.52" r="1.92"/>');
     expect(homepage).toContain('<circle cx="18.12" cy="6.48" r="1.92"/>');
     expect(homepage).toContain('width: 88px; height: 88px; padding: 10px;');
+    expect(homepage).toContain('color: var(--ink);');
+    expect(homepage).toContain('aria-label="Isotipo de VERA"');
   });
 
   it('explica la capacidad estrecha y el recorrido completo', () => {
