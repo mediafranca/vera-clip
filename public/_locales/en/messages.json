@@ -23,7 +23,7 @@
   "formatUnknown": { "message": "Unrecognized format." },
   "configuredLocal": { "message": "VERA configured." },
   "configuredRelay": { "message": "VERA configured via Conecta." },
-  "designApplied": { "message": "Connected. Design '$NAME$' applied.", "placeholders": { "NAME": { "content": "$1" } } },
+  "designApplied": { "message": "Connected. Design \"$NAME$\" applied.", "placeholders": { "NAME": { "content": "$1" } } },
   "designFailed": { "message": "Connection verified, but could not fetch the design." },
   "forgotten": { "message": "Authorization forgotten." },
   "panelDiscard": { "message": "Discard" },
