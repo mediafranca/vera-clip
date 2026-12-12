@@ -1,15 +1,15 @@
 -- allium: 3
 -- capture.allium
 
--- Scope: Capturar deliberadamente una selección o un artículo web y convertirlo
---   en un subárbol trazable de la bitácora diaria de Vera.
+-- Scope: Capturar deliberadamente una selección o una página web y convertirla
+--   en una referencia unitaria, formal y citable de Vera.
 -- Includes: preparación, previsualización, confirmación, rechazo, escritura
---   idempotente, procedencia y reubicación posterior.
+--   idempotente, metadatos bibliográficos, procedencia y fragmentos citables.
 -- Excludes:
 --   - transporte local o remoto (ver delivery.allium);
 --   - credenciales y revocación (ver authorization.allium);
 --   - archivo fiel de una página completa;
---   - interpretación, resumen, etiquetado o enlace mediante IA;
+--   - interpretación, resumen o etiquetado mediante IA;
 --   - estructura interna del grafo y de su historial, gobernada por Vera.
 -- Dependencies: Vera gobierna páginas, bloques, bitácoras, operaciones e
 --   invariantes; la página web es una fuente externa.
@@ -23,12 +23,20 @@ external entity PaginaWeb {
     titulo: String
 }
 
-external entity BitacoraDiaria {
-    fecha: String
+external entity ReferenciaDeVera {
+    identidad: String
+    clase: ClaseDeReferencia
+    fuente: PaginaWeb
 }
 
-external entity SubarbolDeVera {
-    bitacora: BitacoraDiaria
+external entity MetadatosBibliograficos {
+    autores: List<String>
+    fecha_publicacion: String?
+    publicacion: String?
+    editorial: String?
+    doi: String?
+    palabras_clave: List<String>
+    resumen: String?
 }
 
 ------------------------------------------------------------
@@ -45,13 +53,20 @@ value Procedencia {
 -- Contracts
 ------------------------------------------------------------
 
-contract DepositoEnBitacora {
-    depositar: (captura: Captura, clave_idempotente: String) -> SubarbolDeVera
+contract DepositoComoReferencia {
+    depositar: (captura: Captura, clave_idempotente: String) -> ReferenciaDeVera
 
-    @invariant PrimeroLlegaAlDia
-        -- Toda captura nace en la bitácora correspondiente al día local de la
-        -- persona. Su destino definitivo se decide después mediante las
-        -- operaciones ordinarias de Vera.
+    @invariant LaFuenteEsElObjeto
+        -- Una captura crea o enriquece una Referencia. Nunca usa la bitácora
+        -- diaria como bandeja de entrada ni fabrica una nota cronológica.
+
+    @invariant UnaFuenteUnaReferencia
+        -- DOI cuando existe, y URL canónica en los demás casos, reúnen las
+        -- capturas de la misma fuente en un único objeto de Vera.
+
+    @invariant LaSeleccionEsUnFragmentoCitable
+        -- Una selección se conserva como bloque estable dentro de la referencia
+        -- de su página. La página completa mantiene allí su cuerpo consultado.
 
     @invariant UnReintentoNoDuplica
         -- La misma clave idempotente siempre designa el mismo depósito. Una
@@ -67,6 +82,7 @@ contract DepositoEnBitacora {
 ------------------------------------------------------------
 
 enum TipoDeCaptura { seleccion | articulo }
+enum ClaseDeReferencia { pagina_web | articulo_academico }
 
 ------------------------------------------------------------
 -- Entities and Variants
@@ -78,9 +94,11 @@ entity Captura {
     contenido: String
     tamano_en_bytes: Integer
     procedencia: Procedencia
+    bibliografia: MetadatosBibliograficos
+    referencia_clase: ClaseDeReferencia
     estado: preparada | previsualizada | confirmada | descartada | depositada
     clave_idempotente: String
-    deposito: SubarbolDeVera when estado = depositada
+    deposito: ReferenciaDeVera when estado = depositada
 
     transitions estado {
         preparada -> previsualizada
@@ -96,7 +114,7 @@ entity Captura {
 ------------------------------------------------------------
 
 rule PrepararSeleccion {
-    when: PersonaPideCapturarSeleccion(fuente, seleccion, instante)
+    when: PersonaPideCapturarSeleccion(fuente, seleccion, instante, bibliografia, referencia_clase)
     requires: seleccion != ""
     ensures: Captura.created(
         fuente: fuente,
@@ -104,13 +122,15 @@ rule PrepararSeleccion {
         contenido: seleccion,
         tamano_en_bytes: bytes(seleccion),
         procedencia: Procedencia(url: fuente.url, titulo: fuente.titulo, capturada_en: instante),
+        bibliografia: bibliografia,
+        referencia_clase: referencia_clase,
         estado: preparada,
         clave_idempotente: identificador_nuevo()
     )
 }
 
 rule PrepararArticulo {
-    when: PersonaPideCapturarArticulo(fuente, contenido_legible, instante)
+    when: PersonaPideCapturarArticulo(fuente, contenido_legible, instante, bibliografia, referencia_clase)
     requires: contenido_legible != ""
     ensures: Captura.created(
         fuente: fuente,
@@ -118,6 +138,8 @@ rule PrepararArticulo {
         contenido: contenido_legible,
         tamano_en_bytes: bytes(contenido_legible),
         procedencia: Procedencia(url: fuente.url, titulo: fuente.titulo, capturada_en: instante),
+        bibliografia: bibliografia,
+        referencia_clase: referencia_clase,
         estado: preparada,
         clave_idempotente: identificador_nuevo()
     )
@@ -142,11 +164,11 @@ rule DescartarCaptura {
 }
 
 rule DepositarCapturaConfirmada {
-    when: EntregaAceptada(captura, subarbol)
+    when: EntregaAceptada(captura, referencia)
     requires: captura.estado = confirmada
     ensures:
         captura.estado = depositada
-        captura.deposito = subarbol
+        captura.deposito = referencia
 }
 
 ------------------------------------------------------------
@@ -158,7 +180,7 @@ actor Persona {
 }
 
 actor VeraLocal {
-    identified_by: BitacoraDiaria
+    identified_by: ReferenciaDeVera
 }
 
 ------------------------------------------------------------
@@ -172,8 +194,8 @@ surface GestoDeCaptura {
         Capturas
 
     provides:
-        PersonaPideCapturarSeleccion(fuente, seleccion, instante)
-        PersonaPideCapturarArticulo(fuente, contenido_legible, instante)
+        PersonaPideCapturarSeleccion(fuente, seleccion, instante, bibliografia, referencia_clase)
+        PersonaPideCapturarArticulo(fuente, contenido_legible, instante, bibliografia, referencia_clase)
         PersonaConfirmaCaptura(captura)
         PersonaDescartaCaptura(captura)
 
@@ -195,7 +217,7 @@ surface EntradaDeVera {
     facing vera: VeraLocal
 
     contracts:
-        demands DepositoEnBitacora
+        demands DepositoComoReferencia
 
     provides:
         EntregaAceptada(captura, subarbol)
@@ -209,4 +231,4 @@ open question "¿La previsualización permite editar el texto antes de enviarlo,
 
 open question "¿Una captura de artículo conserva las imágenes remotas, las importa como objetos de Vera o empieza sólo con texto y enlaces?"
 
-open question "¿Al mover el subárbol fuera de la bitácora debe quedar allí un enlace de procedencia hacia su destino nuevo?"
+open question "¿Cuándo una referencia web ordinaria que posteriormente expone DOI debe reclasificarse automáticamente como artículo académico?"

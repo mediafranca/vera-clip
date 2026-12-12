@@ -1,5 +1,6 @@
 import { createDraft, confirmDraft, type CaptureAction, type CaptureKind, type CaptureDraft } from '../lib/domain';
-import { deliverLocally, deliverRemotely, resolveAssets } from '../lib/delivery';
+import { deliverLocally, deliverRemotely } from '../lib/delivery';
+import type { ReferenceMetadata } from '../lib/reference';
 import {
   discardPreview,
   getLocalDelivery,
@@ -24,7 +25,10 @@ async function prepareCapture(tab: browser.tabs.Tab, action: CaptureAction): Pro
     meta?: { canonicalUrl?: string; siteName?: string; language?: string };
     selection?: { exact: string; prefix: string; suffix: string };
     images?: Array<{ id: string; sourceUrl: string; alternativeText?: string; width?: number; height?: number }>;
+    reference?: ReferenceMetadata;
   };
+
+  if (!extracted.reference) throw new Error('reference_metadata_unavailable');
 
   let kind: CaptureKind;
   let content: string;
@@ -49,6 +53,7 @@ async function prepareCapture(tab: browser.tabs.Tab, action: CaptureAction): Pro
     language: extracted.meta?.language,
     selection: extracted.selection,
     assets: extracted.images,
+    reference: extracted.reference,
   });
   await savePreview(draft);
   await browser.tabs.sendMessage(tab.id, { type: 'show-preview', draft });
@@ -56,11 +61,10 @@ async function prepareCapture(tab: browser.tabs.Tab, action: CaptureAction): Pro
 
 async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message: string }> {
   const confirmed = confirmDraft(draft);
-  const resolved = await resolveAssets(confirmed.assets);
   const local = await getLocalDelivery();
   if (local) {
     try {
-      if (await deliverLocally(confirmed, local, resolved)) {
+      if (await deliverLocally(confirmed, local)) {
         await discardPreview();
         return { ok: true, message: m('deliveredLocal') };
       }
@@ -69,7 +73,7 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
   const remote = await getRemoteDelivery();
   if (remote) {
     try {
-      if (await deliverRemotely(confirmed, remote, resolved)) {
+      if (await deliverRemotely(confirmed, remote)) {
         await discardPreview();
         return { ok: true, message: m('deliveredRelay') };
       }

@@ -1,5 +1,6 @@
 import { Readability } from '@mozilla/readability';
 import TurndownService from 'turndown';
+import { referenceFromMetadata } from '../lib/reference';
 
 interface PreviewDraft {
   id: string; kind: string;
@@ -7,6 +8,7 @@ interface PreviewDraft {
   content: string;
   selection?: { exact: string; prefix: string; suffix: string };
   assets: Array<{ id: string; sourceUrl: string; alternativeText?: string }>;
+  reference: ReturnType<typeof referenceFromMetadata>;
   status: string;
 }
 
@@ -27,6 +29,7 @@ const PANEL_CSS = `
 .x:hover{background:rgba(128,128,128,.15)}
 .body{padding:.8rem;display:flex;flex-direction:column;gap:.6rem;overflow-y:auto}
 .src{font-size:.78rem;color:var(--dim);overflow-wrap:anywhere}
+.ref{font-size:.82rem;color:var(--text);font-weight:600}
 textarea{width:100%;height:140px;resize:vertical;padding:.5rem;border:1px solid var(--rule);border-radius:4px;font:.84rem/1.5 system-ui,sans-serif;color:var(--text);background:transparent}
 textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .st{font-size:.82rem;color:var(--accent);min-height:1.2em}
@@ -47,6 +50,29 @@ function getPageMeta() {
     siteName: document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content,
     language: document.documentElement.lang || undefined,
   };
+}
+
+function getReferenceMetadata() {
+  const page = getPageMeta();
+  const meta = Array.from(document.querySelectorAll<HTMLMetaElement>('meta'))
+    .map((one) => ({
+      name: one.getAttribute('name') ?? one.getAttribute('property') ?? one.getAttribute('itemprop') ?? '',
+      content: one.content,
+    }));
+  const jsonLd = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]'))
+    .flatMap((one) => {
+      try { return [JSON.parse(one.textContent ?? '') as unknown]; }
+      catch { return []; }
+    });
+  return referenceFromMetadata({
+    url: location.href,
+    title: document.title,
+    canonicalUrl: page.canonicalUrl,
+    siteName: page.siteName,
+    language: page.language,
+    meta,
+    jsonLd,
+  }, new Date().toISOString());
 }
 
 function getSelectionContext(): { exact: string; prefix: string; suffix: string } | undefined {
@@ -113,6 +139,16 @@ function showPanel(draft: PreviewDraft): void {
   src.className = 'src';
   src.textContent = `${draft.source.title} · ${draft.source.url}`;
   body.appendChild(src);
+
+  const ref = document.createElement('p');
+  ref.className = 'ref';
+  const referenceParts = [
+    browser.i18n.getMessage(draft.reference.kind === 'academic-article' ? 'referenceAcademic' : 'referenceWeb'),
+    draft.reference.authors.join(', '),
+    draft.reference.doi ? `DOI ${draft.reference.doi}` : '',
+  ].filter(Boolean);
+  ref.textContent = referenceParts.join(' · ');
+  body.appendChild(ref);
 
   const ta = document.createElement('textarea');
   ta.readOnly = true;
@@ -200,6 +236,7 @@ export default defineContentScript({
         const sel = window.getSelection();
         const plainText = sel?.toString() ?? '';
         const meta = getPageMeta();
+        const reference = getReferenceMetadata();
         const selection = getSelectionContext();
 
         if (sel && sel.rangeCount > 0) {
@@ -211,24 +248,25 @@ export default defineContentScript({
           if (container.querySelector(RICH_SELECTORS)) {
             const markdown = new TurndownService().turndown(container.innerHTML);
             const images = collectImages(container);
-            return { content: plainText, markdown, title: document.title, meta, selection, images };
+            return { content: plainText, markdown, title: reference.title, meta, reference, selection, images };
           }
         }
 
-        return { content: plainText, title: document.title, meta, selection };
+        return { content: plainText, title: reference.title, meta, reference, selection };
       }
 
       if (message?.type === 'extract-article') {
         const meta = getPageMeta();
+        const reference = getReferenceMetadata();
         const doc = document.cloneNode(true) as Document;
         const article = new Readability(doc).parse();
-        if (!article?.content) return { content: '', meta };
+        if (!article?.content) return { content: '', meta, reference };
 
         const temp = document.createElement('div');
         temp.innerHTML = article.content;
         const images = collectImages(temp);
         const markdown = new TurndownService().turndown(article.content);
-        return { content: markdown, title: article.title, meta, images };
+        return { content: markdown, title: reference.title || article.title, meta, reference, images };
       }
 
       if (message?.type === 'show-preview') {

@@ -3,9 +3,10 @@
 # Corte inicial de producto
 
 Vera Clip reduce la distancia entre encontrar algo y hacerlo parte de la
-memoria. No organiza automáticamente el grafo ni decide el destino definitivo:
-deposita una captura trazable en la bitácora del día y deja la ordinatio para
-después.
+memoria. No organiza automáticamente el grafo: crea una referencia trazable y
+citable y deja la ordinatio para después. Si la fuente declara metadatos
+académicos, los conserva como ficha bibliográfica; una selección queda como
+fragmento de su referencia.
 
 ## Navegadores del primer corte
 
@@ -39,7 +40,8 @@ siempre resuelva a la versión vigente.
 4. La extensión intenta primero la Vera local autorizada; cuando el navegador
    está en otro equipo o la ruta local no responde, puede usar VERA Conecta como
    respaldo configurado.
-5. Vera encuentra o crea la bitácora del día y añade un solo subárbol de captura.
+5. Vera encuentra o crea la referencia por DOI o URL canónica y añade el cuerpo
+   de la página o el fragmento seleccionado sin duplicarlo.
 6. La extensión confirma el destino; un reintento nunca duplica la captura.
 
 El gesto puede comenzar desde el botón permanente de Vera Clip en la barra del

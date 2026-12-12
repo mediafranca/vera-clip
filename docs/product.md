@@ -4,8 +4,9 @@
 
 Vera Clip reduces the distance between finding something and making it part of
 memory. It does not automatically organize the graph or decide a final
-destination: it deposits one traceable capture in the day journal and leaves
-ordination for later.
+destination: it creates one traceable, citable reference and leaves ordination
+for later. Scholarly metadata produces a bibliographic record; a selection is
+a citable fragment of its source.
 
 The first cut supports Chromium browsers and Firefox. The person previews and
 confirms every selection or readable article. The extension tries an

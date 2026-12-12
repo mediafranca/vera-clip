@@ -108,12 +108,12 @@ rule ComenzarEntrega {
 }
 
 rule VeraAceptaEntrega {
-    when: VeraDepositaCaptura(entrega, subarbol)
+    when: VeraDepositaCaptura(entrega, referencia)
     requires: entrega.estado = en_vuelo
     ensures:
         entrega.estado = aceptada
         entrega.concluida_en = now
-        capture/EntregaAceptada(entrega.captura, subarbol)
+        capture/EntregaAceptada(entrega.captura, referencia)
 }
 
 rule AusenciaDeVeraConservaEnElDispositivo {

@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { confirmDraft, createDraft } from '../lib/domain';
 
+const reference = {
+  kind: 'web-page' as const,
+  title: 'Fuente',
+  url: 'https://example.com',
+  authors: [],
+  keywords: [],
+  accessedAt: '2026-09-09T12:00:00.000Z',
+};
+
 describe('capture lifecycle', () => {
   it('prepares a traceable selection for preview', () => {
     const draft = createDraft({
       kind: 'text-selection', title: 'Fuente', url: 'https://example.com', content: ' texto ',
-      selection: { exact: 'texto', prefix: 'antes ', suffix: ' después' },
+      selection: { exact: 'texto', prefix: 'antes ', suffix: ' después' }, reference,
     }, new Date('2026-09-09T12:00:00Z'), 'same-key');
     expect(draft).toMatchObject({ id: 'same-key', content: 'texto', status: 'preview', kind: 'text-selection' });
     expect(draft.source).toMatchObject({ url: 'https://example.com', title: 'Fuente' });
@@ -13,16 +22,16 @@ describe('capture lifecycle', () => {
   });
 
   it('rejects an empty capture', () => {
-    expect(() => createDraft({ kind: 'page', title: 'Fuente', url: 'https://example.com', content: '   ' })).toThrow('empty_capture');
+    expect(() => createDraft({ kind: 'page', title: 'Fuente', url: 'https://example.com', content: '   ', reference })).toThrow('empty_capture');
   });
 
   it('moves a preview to the pending delivery state without changing identity', () => {
-    const draft = createDraft({ kind: 'page', title: 'Fuente', url: 'https://example.com', content: 'Texto' }, new Date(), 'stable-key');
+    const draft = createDraft({ kind: 'page', title: 'Fuente', url: 'https://example.com', content: 'Texto', reference }, new Date(), 'stable-key');
     expect(confirmDraft(draft)).toMatchObject({ id: 'stable-key', status: 'pending' });
   });
 
   it('cannot confirm the same capture twice', () => {
-    const draft = createDraft({ kind: 'text-selection', title: 'Fuente', url: 'https://example.com', content: 'Texto' });
+    const draft = createDraft({ kind: 'text-selection', title: 'Fuente', url: 'https://example.com', content: 'Texto', reference });
     expect(() => confirmDraft(confirmDraft(draft))).toThrow('capture_not_in_preview');
   });
 
@@ -30,7 +39,7 @@ describe('capture lifecycle', () => {
     const draft = createDraft({
       kind: 'page', title: 'Título', url: 'https://example.com/art',
       content: 'Contenido', canonicalUrl: 'https://example.com/canonical',
-      siteName: 'Ejemplo', language: 'es',
+      siteName: 'Ejemplo', language: 'es', reference,
     }, new Date('2026-12-01T12:00:00Z'));
     expect(draft.source).toEqual({
       url: 'https://example.com/art', canonicalUrl: 'https://example.com/canonical',

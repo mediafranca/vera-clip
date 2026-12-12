@@ -12,8 +12,9 @@
 
 VERA Clip será una extensión libre para incorporar al grafo de
 [VERA](https://github.com/mediafranca/vera) lo que una persona encuentra en la
-web. Toda captura llega primero a la bitácora del día, conserva su procedencia y
-puede reubicarse después como un subárbol sin perder identidad ni historia.
+web. Cada captura crea o enriquece una referencia formal y citable. Los
+artículos académicos conservan sus metadatos bibliográficos y las selecciones
+quedan como fragmentos estables de la fuente.
 
 ## Estado
 
@@ -36,7 +37,7 @@ El primer corte especificado cubre:
   [VERA Conecta](https://github.com/mediafranca/vera-conecta);
 - cola privada en el dispositivo cuando VERA no está disponible;
 - credencial revocable con alcance exclusivo de captura;
-- creación atómica e idempotente del subárbol en la bitácora del día.
+- creación atómica e idempotente de la referencia y sus fragmentos citables.
 
 Archivar una página completa como copia fiel queda fuera del MVP y se conserva
 como pregunta de diseño: no debe confundirse una nota legible con una custodia
@@ -57,8 +58,8 @@ locales de desarrollo son los que genera `npm run package:all` dentro de
 
 ## Especificaciones
 
-1. [`specs/capture.allium`](specs/capture.allium): qué se captura y cómo nace en
-   la bitácora.
+1. [`specs/capture.allium`](specs/capture.allium): qué se captura y cómo nace
+   como referencia web o bibliográfica.
 2. [`specs/delivery.allium`](specs/delivery.allium): entrega local, relay remoto,
    reintentos y ausencia de almacenamiento en VERA Conecta.
 3. [`specs/authorization.allium`](specs/authorization.allium): emparejamiento,

@@ -1,7 +1,7 @@
 {
   "extensionName": { "message": "VERA Clip" },
   "extensionDescription": { "message": "Captura selecciones y artículos legibles en VERA." },
-  "popupHint": { "message": "Incorporar esta página a la bitácora." },
+  "popupHint": { "message": "Crear una referencia citable en VERA." },
   "captureSelection": { "message": "Capturar selección" },
   "captureArticle": { "message": "Capturar artículo" },
   "configureTarget": { "message": "Configurar destino" },
@@ -30,6 +30,8 @@
   "panelConfirm": { "message": "Guardar en VERA" },
   "panelSaving": { "message": "Guardando…" },
   "panelError": { "message": "No se pudo conectar con VERA." },
+  "referenceAcademic": { "message": "Artículo académico" },
+  "referenceWeb": { "message": "Referencia web" },
   "panelImages": { "message": "$COUNT$ imagen", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelImagesPlural": { "message": "$COUNT$ imágenes", "placeholders": { "COUNT": { "content": "$1" } } },
   "contextSelection": { "message": "Guardar selección en VERA" },
