@@ -1,7 +1,7 @@
 {
   "extensionName": { "message": "VERA Clip" },
   "extensionDescription": { "message": "Capture selections and readable articles into VERA." },
-  "popupHint": { "message": "Save this page to the journal." },
+  "popupHint": { "message": "Create a citable reference in VERA." },
   "captureSelection": { "message": "Capture selection" },
   "captureArticle": { "message": "Capture article" },
   "configureTarget": { "message": "Configure target" },
@@ -30,6 +30,8 @@
   "panelConfirm": { "message": "Save to VERA" },
   "panelSaving": { "message": "Saving…" },
   "panelError": { "message": "Could not connect to VERA." },
+  "referenceAcademic": { "message": "Academic article" },
+  "referenceWeb": { "message": "Web reference" },
   "panelImages": { "message": "$COUNT$ image", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelImagesPlural": { "message": "$COUNT$ images", "placeholders": { "COUNT": { "content": "$1" } } },
   "contextSelection": { "message": "Save selection to VERA" },

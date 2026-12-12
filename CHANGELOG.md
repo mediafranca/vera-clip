@@ -1,5 +1,13 @@
 # Changelog · Registro de cambios
 
+## [0.5.0] — 2026-12-12
+
+- **Citable references**: captures create or enrich one `Referencia` object instead of writing to the day journal.
+- **Academic detection**: Highwire, Dublin Core, PRISM and JSON-LD metadata provide title, authors, publication, publisher, date, DOI, abstract and keywords.
+- **Living source identity**: DOI or canonical URL reunites a full page and later selections; each selection remains a stable citable fragment.
+- **Review before sending**: the preview identifies an academic article or ordinary web reference.
+- **Compatible delivery**: the v1 envelope gains structured reference metadata while older installed clients remain accepted by VERA.
+
 ## [0.4.0] — 2026-12-02
 
 ### English

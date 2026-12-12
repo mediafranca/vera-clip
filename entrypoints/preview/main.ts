@@ -21,7 +21,8 @@ if (!draft) {
   status.textContent = 'No hay una captura para revisar.';
   confirm.disabled = true;
 } else {
-  source.textContent = `${draft.source.title} · ${draft.source.url}`;
+  const kind = browser.i18n.getMessage(draft.reference.kind === 'academic-article' ? 'referenceAcademic' : 'referenceWeb');
+  source.textContent = `${kind} · ${draft.source.title} · ${draft.source.url}`;
   content.value = draft.content;
 }
 

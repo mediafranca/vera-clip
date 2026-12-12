@@ -7,9 +7,10 @@
 *English · [Español](README.es.md)*
 
 VERA Clip is the browser companion for [VERA](https://github.com/mediafranca/vera).
-It captures a selection or readable article, shows exactly what will be sent,
-and deposits a traceable capture in the person's sovereign library after
-explicit confirmation.
+It captures a selection or readable page, shows exactly what will be sent, and
+creates a formal, traceable reference in the person's sovereign library after
+explicit confirmation. Scholarly metadata produces a bibliographic reference;
+selections become citable fragments of their source.
 
 > The living Spanish documentation is the original and most current public
 > source at [VERA Clip](https://vera.mediafranca.net/vera-clip/). This
@@ -33,7 +34,7 @@ tool delegated by its owner, not another author.
 5. VERA Clip tries the authenticated local VERA first.
 6. If configured and the local route is unavailable, it can use
    [VERA Conecta](https://github.com/mediafranca/vera-conecta) as a fallback.
-7. VERA records one idempotent capture subtree in the day journal.
+7. VERA creates or enriches one idempotent citable reference.
 
 Captures with images use `multipart/form-data` (one JSON `capture` part plus
 one binary part per image); text-only captures use `application/json`.

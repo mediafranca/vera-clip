@@ -55,6 +55,7 @@ function envelopeJson(draft: CaptureDraft, resolved: ResolvedAsset[]) {
       height: a.height,
       sha256: a.sha256,
     })),
+    reference: draft.reference,
   };
 }
 

@@ -1,3 +1,5 @@
+import type { ReferenceMetadata } from './reference';
+
 export type CaptureAction = 'selection' | 'article';
 export type CaptureKind = 'text-selection' | 'rich-selection' | 'page';
 export type CaptureStatus = 'preview' | 'pending' | 'accepted';
@@ -32,6 +34,7 @@ export interface CaptureDraft {
   content: string;
   selection?: CaptureSelection;
   assets: CaptureAssetMeta[];
+  reference: ReferenceMetadata;
   status: CaptureStatus;
 }
 
@@ -46,6 +49,7 @@ export function createDraft(
     language?: string;
     selection?: CaptureSelection;
     assets?: CaptureAssetMeta[];
+    reference: ReferenceMetadata;
   },
   now = new Date(),
   id: string = crypto.randomUUID(),
@@ -66,6 +70,7 @@ export function createDraft(
     content,
     selection: input.selection,
     assets: input.assets ?? [],
+    reference: input.reference,
     status: 'preview',
   };
 }

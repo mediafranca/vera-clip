@@ -14,6 +14,10 @@ const draft: CaptureDraft = {
   content: 'Texto',
   selection: { exact: 'Texto', prefix: 'antes ', suffix: ' después' },
   assets: [],
+  reference: {
+    kind: 'web-page', title: 'Fuente', url: 'https://example.com/article',
+    authors: [], keywords: [], accessedAt: '2026-09-16T12:00:00.000Z',
+  },
   status: 'pending',
 };
 
@@ -51,6 +55,7 @@ describe('capture delivery', () => {
       content: 'Texto',
       source: { url: 'https://example.com/article', title: 'Fuente' },
       assets: [],
+      reference: expect.objectContaining({ kind: 'web-page', accessedAt: expect.any(String) }),
     });
     expect(body.requestId).toBeDefined();
     expect(body.selection).toMatchObject({ exact: 'Texto' });
