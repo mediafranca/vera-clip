@@ -103,6 +103,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - [Living Spanish page](https://vera.mediafranca.net/vera-clip/)
 - [VERA capture guide](https://github.com/mediafranca/vera/blob/main/docs/vera-clip.md)
 - [Versioning](VERSIONING.md)
+- [Chrome Web Store release path](docs/chrome-web-store-release.md)
 
 ## Related projects
 
