@@ -63,8 +63,9 @@ Build or install a published package, connect it to a VERA you control, and use
 it for real research or reading. Share questions and experience in
 [Discussions](https://github.com/mediafranca/vera-clip/discussions), and report
 reproducible defects in [Issues](https://github.com/mediafranca/vera-clip/issues).
-There is no signed store release yet; the public VERA page states the current
-installation route instead of pretending that distribution is finished.
+Firefox is distributed as a Mozilla-signed XPI through GitHub Releases. Chrome
+is available in Chrome Web Store; the same reproducible Chromium package is
+also attached to each release for inspection and compatible browsers.
 
 ### Work from a live checkout
 
