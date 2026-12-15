@@ -1,5 +1,14 @@
 # Changelog · Registro de cambios
 
+## [0.5.1] — 2026-12-14
+
+- **Keyless Chrome publishing**: a guarded local client reads status, uploads a
+  verified package, and submits it for review through Chrome Web Store API v2.
+- **Least privilege**: ten-minute scoped tokens impersonate the dedicated
+  publisher service account; no service-account key enters the repository.
+- **Explicit mutation gates**: upload and publish commands require separate
+  confirmation flags, while the routine status check remains read-only.
+
 ## [0.5.0] — 2026-12-12
 
 - **Citable references**: captures create or enrich one `Referencia` object instead of writing to the day journal.
