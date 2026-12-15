@@ -44,17 +44,15 @@ como pregunta de diseño: no debe confundirse una nota legible con una custodia
 forense de recursos, scripts y versiones.
 
 Safari y otros navegadores WebKit quedan fuera del primer corte.
-La distribución es directa, mediante dos paquetes —Chromium y Firefox—, sin
-publicación en tiendas. El paquete Firefox deberá firmarse como unlisted por
-Mozilla para instalarse en versiones estables, pero se distribuirá por medios
-propios.
+Chrome se distribuye mediante Chrome Web Store. Firefox estable exige firma de
+Mozilla incluso para extensiones autodistribuidas: cada versión se firma como
+*unlisted* en AMO y el XPI se publica en GitHub Releases.
 
 El prototipo autocontenido de la página pública vive en
-[`site/index.html`](site/index.html). Sus descargas anticipan los nombres de la
-distribución pública futura: `vera-clip-chromium.zip` y
-`vera-clip-firefox.xpi`. Mientras no exista una release firmada, los artefactos
-locales de desarrollo son los que genera `npm run package:all` dentro de
-`dist/`; el ZIP de Firefox no sustituye al XPI firmado.
+[`site/index.html`](site/index.html). GitHub Releases conserva el XPI firmado,
+los paquetes verificables de ambos navegadores, el código fuente entregado a
+Mozilla y sus sumas SHA-256. El ZIP de Firefox generado localmente no sustituye
+al XPI firmado.
 
 ## Especificaciones
 

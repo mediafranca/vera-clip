@@ -3,8 +3,8 @@
     "clip@vera.mediafranca.net": {
       "updates": [
         {
-          "version": "0.5.0",
-          "update_link": "https://github.com/mediafranca/vera-clip/releases/download/v0.5.0/vera-clip-firefox-0.5.0.xpi"
+          "version": "0.5.1",
+          "update_link": "https://github.com/mediafranca/vera-clip/releases/download/v0.5.1/vera-clip-firefox-0.5.1.xpi"
         }
       ]
     }
