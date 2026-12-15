@@ -1,6 +1,7 @@
 import { createDraft, confirmDraft, type CaptureAction, type CaptureKind, type CaptureDraft } from '../lib/domain';
 import { deliverLocally, deliverRemotely } from '../lib/delivery';
 import type { ReferenceMetadata } from '../lib/reference';
+import { maintainContextMenus } from '../lib/context-menus';
 import {
   discardPreview,
   getLocalDelivery,
@@ -86,11 +87,10 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
 export default defineBackground(() => {
   console.log('[vera-clip] background loaded');
 
-  browser.runtime.onInstalled.addListener(async () => {
-    console.log('[vera-clip] onInstalled fired');
-    await browser.contextMenus.removeAll();
-    for (const item of items) browser.contextMenus.create(item);
-  });
+  // Firefox clears extension-created context menus between browser sessions.
+  // Registration therefore belongs to every background startup, not only to
+  // the one-off installation event.
+  maintainContextMenus(browser.contextMenus, browser.runtime.onInstalled, items);
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
     console.log('[vera-clip] context menu clicked:', info.menuItemId);

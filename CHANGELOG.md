@@ -1,5 +1,12 @@
 # Changelog · Registro de cambios
 
+## [0.5.2] — 2026-12-15
+
+- **Firefox and Zen context menu**: rebuild capture actions on every browser
+  startup instead of relying only on the install/update event.
+- **Persistent configuration**: open authorization settings in their own tab
+  so Zen cannot lose the panel when the toolbar popup closes.
+
 ## [0.5.1] — 2026-12-14
 
 - **Keyless Chrome publishing**: a guarded local client reads status, uploads a
