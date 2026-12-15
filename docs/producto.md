@@ -20,11 +20,12 @@ Safari y otros navegadores WebKit quedan fuera del MVP.
 
 ## Distribución
 
-Vera Clip no se publica en tiendas de extensiones. El proyecto entrega por
-medios propios dos paquetes: uno Chromium MV3 para Chrome, Edge y Brave, y uno
-Firefox. Firefox estable exige que Mozilla firme incluso las extensiones
-autodistribuidas; esa firma se obtiene en el canal unlisted de AMO, sin ficha
-pública ni distribución mediante su catálogo.
+Vera Clip mantiene dos canales verificables. Chrome se distribuye mediante
+Chrome Web Store y cada versión conserva además su paquete Chromium MV3 en
+GitHub Releases para Edge, Brave e inspección independiente. Firefox estable
+exige firma de Mozilla incluso para extensiones autodistribuidas; esa firma se
+obtiene en el canal unlisted de AMO y el XPI firmado se publica en GitHub
+Releases, sin ficha pública en el catálogo de Mozilla.
 
 La página pública de Vera enlaza una página breve de Vera Clip que explica esta
 decisión, ofrece instrucciones separadas para Chromium y Firefox y descarga los

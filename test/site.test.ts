@@ -21,11 +21,12 @@ describe('homepage pública', () => {
     expect(homepage).toContain('Encuentra. Revisa. Conserva.');
   });
 
-  it('enlaza las releases reales y distingue firma de instalación manual', () => {
+  it('enlaza los canales estables y conserva la instalación manual', () => {
     expect(homepage).toContain('https://github.com/mediafranca/vera-clip/releases/latest');
     expect(homepage).toContain('https://github.com/mediafranca/vera-clip/releases/latest/download/vera-clip-chrome.zip');
+    expect(homepage).toContain('https://chromewebstore.google.com/detail/vera-clip/fdpklfjpckjmokampjceagimkdkplabf');
     expect(homepage).toContain('Firma de Mozilla');
-    expect(homepage).toContain('En revisión · Chrome Web Store');
+    expect(homepage).toContain('Disponible · Chrome Web Store');
     expect(homepage).not.toContain('vera-clip-chromium.zip');
   });
 });
