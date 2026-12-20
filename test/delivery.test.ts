@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { deliverLocally, deliverRemotely, resolveAssets, type ResolvedAsset } from '../lib/delivery';
+import {
+  captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely, resolveAssets,
+  type ResolvedAsset,
+} from '../lib/delivery';
 import type { CaptureDraft } from '../lib/domain';
 import { normalizeLocalDelivery, normalizeRemoteDelivery } from '../lib/config';
 
@@ -18,6 +21,7 @@ const draft: CaptureDraft = {
     kind: 'web-page', title: 'Fuente', url: 'https://example.com/article',
     authors: [], keywords: [], accessedAt: '2026-09-16T12:00:00.000Z',
   },
+  classification: { type: 'Organización', concepts: ['accesibilidad', 'diseño'] },
   status: 'pending',
 };
 
@@ -56,9 +60,31 @@ describe('capture delivery', () => {
       source: { url: 'https://example.com/article', title: 'Fuente' },
       assets: [],
       reference: expect.objectContaining({ kind: 'web-page', accessedAt: expect.any(String) }),
+      classification: { type: 'Organización', concepts: ['accesibilidad', 'diseño'] },
     });
     expect(body.requestId).toBeDefined();
     expect(body.selection).toMatchObject({ exact: 'Texto' });
+  });
+
+  it('reads the governed capture schema without opening the corpus', async () => {
+    const schema = {
+      version: 1, properties: { kind: 'tipo', concepts: 'concepto' },
+      defaultType: 'Referencia', types: ['Referencia', 'Organización'],
+    };
+    const calls: string[] = [];
+    const fetcher: typeof fetch = async (input) => {
+      calls.push(String(input)); return Response.json(schema);
+    };
+    await expect(captureSchemaLocally({
+      baseUrl: 'http://127.0.0.1:4173', client: 'vera-clip', credential: 'local-secret',
+    }, fetcher)).resolves.toEqual(schema);
+    await expect(captureSchemaRemotely({
+      baseUrl: 'https://conecta.mediafranca.net', installationId: 'vera/uno', credential: 'relay-secret',
+    }, fetcher)).resolves.toEqual(schema);
+    expect(calls).toEqual([
+      'http://127.0.0.1:4173/captures/schema',
+      'https://conecta.mediafranca.net/v/vera%2Funo/captures/schema',
+    ]);
   });
 
   it('sends the v1 envelope through Vera Conecta', async () => {

@@ -27,6 +27,18 @@ export interface CaptureAssetMeta {
   height?: number;
 }
 
+export interface CaptureClassification {
+  type: string;
+  concepts: string[];
+}
+
+export interface CaptureSchema {
+  version: number;
+  properties: { kind: string; concepts: string };
+  defaultType: string;
+  types: string[];
+}
+
 export interface CaptureDraft {
   id: string;
   kind: CaptureKind;
@@ -35,6 +47,7 @@ export interface CaptureDraft {
   selection?: CaptureSelection;
   assets: CaptureAssetMeta[];
   reference: ReferenceMetadata;
+  classification: CaptureClassification;
   status: CaptureStatus;
 }
 
@@ -71,8 +84,27 @@ export function createDraft(
     selection: input.selection,
     assets: input.assets ?? [],
     reference: input.reference,
+    classification: { type: 'Referencia', concepts: [] },
     status: 'preview',
   };
+}
+
+export function classifyDraft(
+  draft: CaptureDraft,
+  classification: { type: string; concepts: string[] },
+): CaptureDraft {
+  if (draft.status !== 'preview') throw new Error('capture_not_in_preview');
+  const type = classification.type.replace(/\s+/gu, ' ').trim();
+  if (type === '') throw new Error('empty_capture_type');
+  const namedConcepts = new Map<string, string>();
+  for (const entry of classification.concepts) {
+    const value = entry.replace(/\s+/gu, ' ').trim();
+    if (value !== '' && !namedConcepts.has(value.toLocaleLowerCase('es'))) {
+      namedConcepts.set(value.toLocaleLowerCase('es'), value);
+    }
+  }
+  const concepts = [...namedConcepts.values()];
+  return { ...draft, classification: { type, concepts } };
 }
 
 export function confirmDraft(draft: CaptureDraft): CaptureDraft {

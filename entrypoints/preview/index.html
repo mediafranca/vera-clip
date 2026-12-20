@@ -7,6 +7,14 @@
       <p class="eyebrow">CAPTURA WEB</p>
       <h1>Revisar antes de guardar</h1>
       <p id="source" class="source"></p>
+      <div class="classification">
+        <label for="type">Tipo</label>
+        <input id="type" list="types" value="Referencia">
+        <datalist id="types"></datalist>
+        <label for="concepts">Conceptos</label>
+        <input id="concepts" placeholder="accesibilidad, diseño…">
+        <small>Sepáralos con comas.</small>
+      </div>
       <label for="content">Contenido</label>
       <textarea id="content" readonly></textarea>
       <p id="status" role="status"></p>

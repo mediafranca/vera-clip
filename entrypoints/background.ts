@@ -1,5 +1,5 @@
 import { createDraft, confirmDraft, type CaptureAction, type CaptureKind, type CaptureDraft } from '../lib/domain';
-import { deliverLocally, deliverRemotely } from '../lib/delivery';
+import { captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely } from '../lib/delivery';
 import type { ReferenceMetadata } from '../lib/reference';
 import { maintainContextMenus } from '../lib/context-menus';
 import {
@@ -84,6 +84,20 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
   return { ok: false, message: m('deliveryQueued') };
 }
 
+async function captureSchema() {
+  const local = await getLocalDelivery();
+  if (local) {
+    try { return await captureSchemaLocally(local); }
+    catch (err) { console.error('[vera-clip] local capture schema failed:', err); }
+  }
+  const remote = await getRemoteDelivery();
+  if (remote) {
+    try { return await captureSchemaRemotely(remote); }
+    catch (err) { console.error('[vera-clip] remote capture schema failed:', err); }
+  }
+  return null;
+}
+
 export default defineBackground(() => {
   console.log('[vera-clip] background loaded');
 
@@ -113,6 +127,7 @@ export default defineBackground(() => {
       console.log('[vera-clip] delivering draft:', message.draft?.id);
       return deliverDraft(message.draft as CaptureDraft);
     }
+    if (message?.type === 'capture-schema') return captureSchema();
     if (message?.type === 'discard-draft') {
       return discardPreview().then(() => ({ ok: true }));
     }

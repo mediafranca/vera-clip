@@ -1,4 +1,4 @@
-import type { CaptureAssetMeta, CaptureDraft, CaptureKind } from './domain';
+import type { CaptureAssetMeta, CaptureDraft, CaptureKind, CaptureSchema } from './domain';
 
 export interface RemoteDelivery {
   baseUrl: string;
@@ -56,7 +56,39 @@ function envelopeJson(draft: CaptureDraft, resolved: ResolvedAsset[]) {
       sha256: a.sha256,
     })),
     reference: draft.reference,
+    classification: draft.classification,
   };
+}
+
+async function readCaptureSchema(response: Response): Promise<CaptureSchema> {
+  if (!response.ok) throw new Error(`capture_schema_${response.status}`);
+  const schema = await response.json() as CaptureSchema;
+  if (!Array.isArray(schema.types) || typeof schema.defaultType !== 'string') {
+    throw new Error('invalid_capture_schema');
+  }
+  return schema;
+}
+
+export async function captureSchemaLocally(
+  target: LocalDelivery,
+  fetcher: Fetcher = fetch,
+): Promise<CaptureSchema> {
+  return readCaptureSchema(await fetcher(`${target.baseUrl.replace(/\/$/, '')}/captures/schema`, {
+    headers: {
+      authorization: `Bearer ${target.credential}`,
+      'x-vera-client': target.client,
+    },
+  }));
+}
+
+export async function captureSchemaRemotely(
+  target: RemoteDelivery,
+  fetcher: Fetcher = fetch,
+): Promise<CaptureSchema> {
+  return readCaptureSchema(await fetcher(
+    `${target.baseUrl.replace(/\/$/, '')}/v/${encodeURIComponent(target.installationId)}/captures/schema`,
+    { headers: { authorization: `Bearer ${target.credential}` } },
+  ));
 }
 
 async function hashBlob(blob: Blob): Promise<string> {

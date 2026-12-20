@@ -1,16 +1,9 @@
 import { Readability } from '@mozilla/readability';
 import TurndownService from 'turndown';
 import { referenceFromMetadata } from '../lib/reference';
+import { classifyDraft, type CaptureDraft, type CaptureSchema } from '../lib/domain';
 
-interface PreviewDraft {
-  id: string; kind: string;
-  source: { url: string; title: string; canonicalUrl?: string; siteName?: string; language?: string; capturedAt: string };
-  content: string;
-  selection?: { exact: string; prefix: string; suffix: string };
-  assets: Array<{ id: string; sourceUrl: string; alternativeText?: string }>;
-  reference: ReturnType<typeof referenceFromMetadata>;
-  status: string;
-}
+type PreviewDraft = CaptureDraft;
 
 const PANEL_ID = 'vera-clip-host';
 
@@ -32,6 +25,7 @@ const PANEL_CSS = `
 .ref{font-size:.82rem;color:var(--text);font-weight:600}
 textarea{width:100%;height:140px;resize:vertical;padding:.5rem;border:1px solid var(--rule);border-radius:4px;font:.84rem/1.5 system-ui,sans-serif;color:var(--text);background:transparent}
 textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.fields{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:.55rem}.field{display:flex;flex-direction:column;gap:.2rem}.field label{font-size:.72rem;color:var(--dim)}.field input{min-width:0;padding:.45rem .5rem;border:1px solid var(--rule);border-radius:4px;color:var(--text);background:transparent;font:.82rem/1.35 system-ui,sans-serif}.field input:focus{outline:2px solid var(--accent);outline-offset:1px}.hint{font-size:.7rem;color:var(--dim)}
 .st{font-size:.82rem;color:var(--accent);min-height:1.2em}
 .meta{font-size:.75rem;color:var(--dim)}
 .act{display:flex;justify-content:flex-end;gap:.5rem}
@@ -150,6 +144,42 @@ function showPanel(draft: PreviewDraft): void {
   ref.textContent = referenceParts.join(' · ');
   body.appendChild(ref);
 
+  const fields = document.createElement('div');
+  fields.className = 'fields';
+  const typeField = document.createElement('div');
+  typeField.className = 'field';
+  const typeLabel = document.createElement('label');
+  typeLabel.textContent = browser.i18n.getMessage('panelType');
+  const typeInput = document.createElement('input');
+  typeInput.value = draft.classification?.type || 'Referencia';
+  typeInput.setAttribute('list', 'vera-clip-types');
+  const typeList = document.createElement('datalist');
+  typeList.id = 'vera-clip-types';
+  typeField.append(typeLabel, typeInput, typeList);
+  const conceptField = document.createElement('div');
+  conceptField.className = 'field';
+  const conceptLabel = document.createElement('label');
+  conceptLabel.textContent = browser.i18n.getMessage('panelConcepts');
+  const conceptInput = document.createElement('input');
+  conceptInput.placeholder = browser.i18n.getMessage('panelConceptsPlaceholder');
+  conceptInput.value = draft.classification?.concepts.join(', ') || '';
+  const conceptHint = document.createElement('span');
+  conceptHint.className = 'hint';
+  conceptHint.textContent = browser.i18n.getMessage('panelConceptsHint');
+  conceptField.append(conceptLabel, conceptInput, conceptHint);
+  fields.append(typeField, conceptField);
+  body.appendChild(fields);
+
+  void browser.runtime.sendMessage({ type: 'capture-schema' }).then((schema: CaptureSchema | null) => {
+    if (!schema) return;
+    typeList.replaceChildren(...schema.types.map((type) => {
+      const option = document.createElement('option');
+      option.value = type;
+      return option;
+    }));
+    if (!typeInput.value) typeInput.value = schema.defaultType;
+  }).catch(() => undefined);
+
   const ta = document.createElement('textarea');
   ta.readOnly = true;
   ta.value = draft.content;
@@ -217,7 +247,11 @@ function showPanel(draft: PreviewDraft): void {
     confirmBtn.disabled = true;
     statusEl.textContent = browser.i18n.getMessage('panelSaving');
     try {
-      const res = await browser.runtime.sendMessage({ type: 'deliver-draft', draft }) as { ok: boolean; message: string };
+      const classified = classifyDraft(draft, {
+        type: typeInput.value,
+        concepts: conceptInput.value.split(',').map((one) => one.trim()),
+      });
+      const res = await browser.runtime.sendMessage({ type: 'deliver-draft', draft: classified }) as { ok: boolean; message: string };
       statusEl.textContent = res.message;
       if (res.ok) setTimeout(() => host.remove(), 1200);
       else confirmBtn.disabled = false;

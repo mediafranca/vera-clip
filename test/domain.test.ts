@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmDraft, createDraft } from '../lib/domain';
+import { classifyDraft, confirmDraft, createDraft } from '../lib/domain';
 
 const reference = {
   kind: 'web-page' as const,
@@ -19,6 +19,7 @@ describe('capture lifecycle', () => {
     expect(draft).toMatchObject({ id: 'same-key', content: 'texto', status: 'preview', kind: 'text-selection' });
     expect(draft.source).toMatchObject({ url: 'https://example.com', title: 'Fuente' });
     expect(draft.selection).toMatchObject({ exact: 'texto' });
+    expect(draft.classification).toEqual({ type: 'Referencia', concepts: [] });
   });
 
   it('rejects an empty capture', () => {
@@ -46,5 +47,12 @@ describe('capture lifecycle', () => {
       title: 'Título', siteName: 'Ejemplo', language: 'es',
       capturedAt: '2026-12-01T12:00:00.000Z',
     });
+  });
+
+  it('normalizes the type and concepts chosen before confirmation', () => {
+    const draft = createDraft({ kind: 'page', title: 'Fuente', url: 'https://example.com', content: 'Texto', reference });
+    expect(classifyDraft(draft, {
+      type: ' Organización ', concepts: [' accesibilidad ', 'Diseño', 'ACCESIBILIDAD', ''],
+    }).classification).toEqual({ type: 'Organización', concepts: ['accesibilidad', 'Diseño'] });
   });
 });
