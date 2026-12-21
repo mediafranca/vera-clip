@@ -1,0 +1,111 @@
+name: Sign Firefox
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to sign (for example v0.6.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-sign-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Validate tag and signing credentials
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          assert.match(process.env.RELEASE_TAG, /^v\d+\.\d+\.\d+$/);
+          assert.equal(process.env.RELEASE_TAG, `v${version}`, 'Tag and package version differ');
+          assert.ok(process.env.WEB_EXT_API_KEY, 'Set repository secret AMO_JWT_ISSUER');
+          assert.ok(process.env.WEB_EXT_API_SECRET, 'Set repository secret AMO_JWT_SECRET');
+          JS
+      - run: npm ci
+      - run: npm run check
+      - run: npm run package:all
+      - name: Sign for self-distribution through Mozilla
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: >-
+          npm exec --yes --package=web-ext@10.10.0 -- web-ext sign
+          --source-dir dist/firefox-mv2
+          --artifacts-dir dist/signed
+          --channel unlisted
+          --upload-source-code dist/vera-clip-sources.zip
+          --no-input --no-config-discovery --approval-timeout 600000
+      - name: Verify the signed package and prepare updates
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, zipfile
+          from pathlib import Path
+          version = os.environ['RELEASE_TAG'][1:]
+          packages = list(Path('dist/signed').glob('*.xpi'))
+          assert len(packages) == 1, 'Expected one Mozilla-signed XPI'
+          with zipfile.ZipFile(packages[0]) as archive:
+              manifest = json.loads(archive.read('manifest.json'))
+              assert manifest['version'] == version
+              assert manifest['browser_specific_settings']['gecko']['id'] == 'clip@vera.mediafranca.net'
+              assert any(name.lower().startswith('meta-inf/') and name.lower().endswith(('.rsa', '.sig')) for name in archive.namelist()), 'Missing signing metadata'
+          name = f'vera-clip-firefox-{version}.xpi'
+          shutil.copyfile(packages[0], Path('dist') / name)
+          updates = {'addons': {'clip@vera.mediafranca.net': {'updates': [{
+              'version': version,
+              'update_link': f'https://github.com/mediafranca/vera-clip/releases/download/v{version}/{name}',
+          }]}}}
+          Path('dist/updates.json').write_text(json.dumps(updates, indent=2) + '\n')
+          files = ['vera-clip-chrome.zip', 'vera-clip-firefox.zip', 'vera-clip-sources.zip', name, 'updates.json']
+          Path('dist/SHA256SUMS.txt').write_text(''.join(
+              f'{hashlib.sha256((Path("dist") / file).read_bytes()).hexdigest()}  {file}\n' for file in files
+          ))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firefox-${{ env.RELEASE_TAG }}
+          path: |
+            dist/*.zip
+            dist/*.xpi
+            dist/updates.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Attach packages to the release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > /tmp/release-is-draft; then
+            if [ "$(cat /tmp/release-is-draft)" != true ]; then
+              echo '::error::Refusing to replace artifacts of an already published release.'
+              exit 1
+            fi
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "VERA Clip $RELEASE_TAG" --notes "Signed release packages. Review before publishing."
+          fi
+          gh release upload "$RELEASE_TAG" dist/vera-clip-chrome.zip dist/vera-clip-firefox.zip dist/vera-clip-sources.zip dist/*.xpi dist/updates.json dist/SHA256SUMS.txt --clobber
