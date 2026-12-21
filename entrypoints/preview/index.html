@@ -7,15 +7,16 @@
       <p class="eyebrow">CAPTURA WEB</p>
       <h1>Revisar antes de guardar</h1>
       <p id="source" class="source"></p>
+      <label for="title" data-i18n="panelTitle">Título de la página en VERA</label>
+      <input id="title" required maxlength="4096">
       <div class="classification">
-        <label for="type">Tipo</label>
-        <input id="type" list="types" value="Referencia">
-        <datalist id="types"></datalist>
-        <label for="concepts">Conceptos</label>
+        <label for="type" data-i18n="panelType">Tipo</label>
+        <select id="type"><option>Referencia</option></select>
+        <label for="concepts" data-i18n="panelConcepts">Concepto</label>
         <input id="concepts" placeholder="accesibilidad, diseño…">
-        <small>Sepáralos con comas.</small>
+        <small data-i18n="panelConceptsHint">Sepáralos con comas.</small>
       </div>
-      <label for="content">Contenido</label>
+      <label for="content" data-i18n="panelContent">Contenido</label>
       <textarea id="content" readonly></textarea>
       <p id="status" role="status"></p>
       <button id="configure" class="text-action" type="button">Configurar destino remoto</button>

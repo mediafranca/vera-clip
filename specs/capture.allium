@@ -65,8 +65,25 @@ contract DepositoComoReferencia {
         -- capturas de la misma fuente en un único objeto de Vera.
 
     @invariant LaSeleccionEsUnFragmentoCitable
-        -- Una selección se conserva como bloque estable dentro de la referencia
-        -- de su página. La página completa mantiene allí su cuerpo consultado.
+        -- Una selección conserva el fragmento elegido y su contexto literal.
+        -- Un artículo completo conserva el contenido legible, no sólo su URL.
+
+    @invariant CadaGestoAgregaUnSubarbolFechado
+        -- DOI o URL canónica identifican la página fuente, no el gesto. Cada
+        -- captura nueva añade su propio subárbol con fecha y procedencia, tanto
+        -- para artículos como para selecciones de distintas secciones de la
+        -- misma URL. Nunca sustituye capturas previas ni sus ediciones.
+
+    @invariant LaEstructuraDeLaFuenteSeConserva
+        -- Encabezados, párrafos y elementos de lista son bloques separados;
+        -- la sangría y los encabezados determinan relaciones padre reales.
+        -- Código y tablas se conservan enteros para no romper su significado.
+        -- No se inventa jerarquía a partir de longitud, tipografía o un modelo.
+
+    @invariant ElTituloRevisadoNoCambiaLaIdentidad
+        -- El título elegido nombra una página nueva. La URL, el DOI, el título
+        -- original y la selección literal conservan su procedencia. Si la
+        -- fuente ya tiene página, agregar una captura no la renombra.
 
     @invariant UnReintentoNoDuplica
         -- La misma clave idempotente siempre designa el mismo depósito. Una
@@ -90,6 +107,9 @@ enum ClaseDeReferencia { pagina_web | articulo_academico }
 
 entity Captura {
     fuente: PaginaWeb
+    titulo_destino: String
+    tipo_objeto: String
+    conceptos: List<String>
     tipo: TipoDeCaptura
     contenido: String
     tamano_en_bytes: Integer
@@ -118,6 +138,9 @@ rule PrepararSeleccion {
     requires: seleccion != ""
     ensures: Captura.created(
         fuente: fuente,
+        titulo_destino: fuente.titulo,
+        tipo_objeto: "Referencia",
+        conceptos: [],
         tipo: seleccion,
         contenido: seleccion,
         tamano_en_bytes: bytes(seleccion),
@@ -134,6 +157,9 @@ rule PrepararArticulo {
     requires: contenido_legible != ""
     ensures: Captura.created(
         fuente: fuente,
+        titulo_destino: fuente.titulo,
+        tipo_objeto: "Referencia",
+        conceptos: [],
         tipo: articulo,
         contenido: contenido_legible,
         tamano_en_bytes: bytes(contenido_legible),
@@ -149,6 +175,17 @@ rule MostrarPrevisualizacion {
     when: captura: Captura.created
     requires: captura.estado = preparada
     ensures: captura.estado = previsualizada
+}
+
+rule RevisarFichaDeCaptura {
+    when: PersonaRevisaFicha(captura, titulo, tipo_objeto, conceptos)
+    requires: captura.estado = previsualizada
+    requires: titulo != ""
+    requires: tipo_objeto != ""
+    ensures:
+        captura.titulo_destino = titulo
+        captura.tipo_objeto = tipo_objeto
+        captura.conceptos = conceptos
 }
 
 rule ConfirmarCaptura {
@@ -196,12 +233,22 @@ surface GestoDeCaptura {
     provides:
         PersonaPideCapturarSeleccion(fuente, seleccion, instante, bibliografia, referencia_clase)
         PersonaPideCapturarArticulo(fuente, contenido_legible, instante, bibliografia, referencia_clase)
+        PersonaRevisaFicha(captura, titulo, tipo_objeto, conceptos)
         PersonaConfirmaCaptura(captura)
         PersonaDescartaCaptura(captura)
 
     @guarantee LaConfirmacionVeLoQueSale
         -- Antes de enviar, la persona ve el contenido y la procedencia exactos.
         -- Nada se captura automáticamente al seleccionar o visitar una página.
+
+    @guarantee LaFichaSeRevisaAntesDeEnviar
+        -- El diálogo permite editar el título, elegir el tipo mediante un
+        -- selector y escribir concepto como etiquetas separadas por comas.
+        -- Referencia es el valor inicial; Web, Libro y Repositorio forman el
+        -- vocabulario básico, ampliable con los tipos declarados por VERA.
+        -- Las etiquetas vacías se omiten y los duplicados no distinguen caso.
+        -- Al anexar una captura se suman a los conceptos previos de la página.
+        -- Un título vacío o una clasificación inválida impide el envío.
 
     @guarantee DosEntradasUnMismoGesto
         -- La persona puede iniciar la captura desde el botón permanente del

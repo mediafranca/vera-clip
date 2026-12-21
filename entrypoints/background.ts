@@ -1,5 +1,5 @@
 import { createDraft, confirmDraft, type CaptureAction, type CaptureKind, type CaptureDraft } from '../lib/domain';
-import { captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely } from '../lib/delivery';
+import { CaptureRejected, captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely } from '../lib/delivery';
 import type { ReferenceMetadata } from '../lib/reference';
 import { maintainContextMenus } from '../lib/context-menus';
 import {
@@ -69,7 +69,10 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
         await discardPreview();
         return { ok: true, message: m('deliveredLocal') };
       }
-    } catch (err) { console.error('[vera-clip] local delivery failed:', err); }
+    } catch (err) {
+      if (err instanceof CaptureRejected) return { ok: false, message: err.message };
+      console.error('[vera-clip] local delivery failed:', err);
+    }
   }
   const remote = await getRemoteDelivery();
   if (remote) {
@@ -78,7 +81,10 @@ async function deliverDraft(draft: CaptureDraft): Promise<{ ok: boolean; message
         await discardPreview();
         return { ok: true, message: m('deliveredRelay') };
       }
-    } catch (err) { console.error('[vera-clip] remote delivery failed:', err); }
+    } catch (err) {
+      if (err instanceof CaptureRejected) return { ok: false, message: err.message };
+      console.error('[vera-clip] remote delivery failed:', err);
+    }
   }
   await queuePending(confirmed);
   return { ok: false, message: m('deliveryQueued') };

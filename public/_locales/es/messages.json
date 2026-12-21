@@ -35,12 +35,18 @@
   "panelImages": { "message": "$COUNT$ imagen", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelImagesPlural": { "message": "$COUNT$ imágenes", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelType": { "message": "Tipo" },
-  "panelConcepts": { "message": "Conceptos" },
+  "panelConcepts": {"message": "Concepto"},
   "panelConceptsPlaceholder": { "message": "accesibilidad, diseño…" },
   "panelConceptsHint": { "message": "Sepáralos con comas." },
   "contextSelection": { "message": "Guardar selección en VERA" },
   "contextArticle": { "message": "Guardar artículo en VERA" },
   "deliveredLocal": { "message": "Guardado en tu VERA." },
   "deliveredRelay": { "message": "Guardado mediante VERA Conecta." },
-  "deliveryQueued": { "message": "VERA no está disponible. La captura quedó pendiente." }
+  "deliveryQueued": { "message": "VERA no está disponible. La captura quedó pendiente." },
+  "panelHeading": {"message": "Revisar captura"},
+  "panelTitle": {"message": "Título de la página en VERA"},
+  "panelTitleRequired": {"message": "Escribe un título para la página."},
+  "panelContent": {"message": "Contenido que se guardará"},
+  "panelTypeHint": {"message": "Los tipos disponibles los define tu VERA."},
+  "panelConceptsLimit": {"message": "Usa hasta 24 conceptos de 200 caracteres cada uno."}
 }

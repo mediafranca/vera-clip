@@ -55,4 +55,16 @@ describe('capture lifecycle', () => {
       type: ' Organización ', concepts: [' accesibilidad ', 'Diseño', 'ACCESIBILIDAD', ''],
     }).classification).toEqual({ type: 'Organización', concepts: ['accesibilidad', 'Diseño'] });
   });
+
+  it('edits the destination title while preserving source identity and the literal selection', () => {
+    const draft = createDraft({ kind: 'text-selection', title: 'Original', url: 'https://example.com', content: 'Texto',
+      reference, selection: { exact: 'Texto', prefix: 'antes', suffix: 'después' } });
+    const edited = classifyDraft(draft, { title: '  Mi\n título ', type: 'Referencia', concepts: ['uno', 'UNO'] });
+    expect(edited.reference).toEqual({ ...reference, title: 'Mi título' });
+    expect(edited.source).toEqual(draft.source);
+    expect(edited.selection).toEqual(draft.selection);
+    expect(edited.id).toBe(draft.id);
+    expect(() => classifyDraft(draft, { title: ' ', type: 'Referencia', concepts: [] })).toThrow('empty_capture_title');
+    expect(() => classifyDraft(draft, { type: 'Referencia', concepts: ['x'.repeat(201)] })).toThrow('invalid_capture_concepts');
+  });
 });

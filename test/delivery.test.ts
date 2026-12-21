@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely, resolveAssets,
+  CaptureRejected, captureSchemaLocally, captureSchemaRemotely, deliverLocally, deliverRemotely, resolveAssets,
   type ResolvedAsset,
 } from '../lib/delivery';
 import type { CaptureDraft } from '../lib/domain';
 import { normalizeLocalDelivery, normalizeRemoteDelivery } from '../lib/config';
+import { classifyDraft, confirmDraft } from '../lib/domain';
 
 const draft: CaptureDraft = {
   id: 'stable-capture',
@@ -26,6 +27,29 @@ const draft: CaptureDraft = {
 };
 
 describe('capture delivery', () => {
+  it('surfaces a permanent refusal for correction instead of treating it as offline', async () => {
+    const fetcher: typeof fetch = async () => Response.json({ error: 'la captura supera 500 bloques' }, { status: 413 });
+    await expect(deliverLocally(draft, {
+      baseUrl: 'http://localhost:4173', client: 'vera-clip', credential: 'secret',
+    }, [], fetcher)).rejects.toThrow(CaptureRejected);
+    await expect(deliverRemotely(draft, {
+      baseUrl: 'https://conecta.mediafranca.net', installationId: 'one', credential: 'secret',
+    }, [], fetcher)).rejects.toThrow('la captura supera 500 bloques');
+  });
+  it('sends the reviewed page title and keeps the original title in provenance', async () => {
+    const pending = confirmDraft(classifyDraft({ ...draft, status: 'preview' }, {
+      title: 'Título revisado', type: 'Referencia', concepts: ['diseño'],
+    }));
+    const fetcher: typeof fetch = async (_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      expect(body.title).toBe('Título revisado');
+      expect(body.reference.title).toBe('Título revisado');
+      expect(body.source.title).toBe('Fuente');
+      expect(body.idempotencyKey).toBe(draft.id);
+      return new Response(null, { status: 202 });
+    };
+    await deliverLocally(pending, { baseUrl: 'http://localhost:4173', client: 'vera-clip', credential: 'secret' }, [], fetcher);
+  });
   it('sends the v1 envelope with idempotency key on the local route', async () => {
     const calls: Array<[RequestInfo | URL, RequestInit | undefined]> = [];
     const fetcher: typeof fetch = async (input, init) => {
@@ -85,6 +109,12 @@ describe('capture delivery', () => {
       'http://127.0.0.1:4173/captures/schema',
       'https://conecta.mediafranca.net/v/vera%2Funo/captures/schema',
     ]);
+  });
+
+  it('rejects malformed type choices at the schema boundary', async () => {
+    const fetcher: typeof fetch = async () => Response.json({ defaultType: 'Referencia', types: ['Referencia', {}] });
+    await expect(captureSchemaLocally({ baseUrl: 'http://localhost:4173', client: 'vera-clip', credential: 'secret' }, fetcher))
+      .rejects.toThrow('invalid_capture_schema');
   });
 
   it('sends the v1 envelope through Vera Conecta', async () => {

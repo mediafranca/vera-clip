@@ -68,6 +68,24 @@ contenido capturado de la procedencia verificable. La captura no pretende que el
 texto externo sea voz de Herbert ni que la fecha de captura sea la fecha de
 autoría de la fuente.
 
+## Revisar y anexar capturas
+
+El diálogo permite editar el título de una página nueva, elegir un tipo admitido
+(Referencia por defecto, con Web, Libro y Repositorio) y escribir conceptos
+separados por comas. Los tipos declarados por VERA amplían la lista. El título
+original, URL, DOI y selección literal conservan su procedencia.
+
+DOI o URL canónica identifican la página fuente; el identificador de captura
+identifica un gesto. Cada artículo o selección añade un subárbol fechado a esa
+página. Repetir la entrega del mismo gesto no añade nada. Las capturas posteriores
+no renombran la página ni reemplazan capturas anteriores o ediciones posteriores.
+Los conceptos nuevos se suman a los que ya tiene la página.
+
+VERA lee el Markdown como documento: párrafos y elementos de lista se vuelven
+bloques separados, con padres reales para encabezados y listas anidadas. Tablas
+y código permanecen enteros. Capturar un artículo conserva el contenido legible
+de ese momento, no sólo una URL ni un archivo forense del sitio.
+
 ## Fuera del primer corte
 
 - clasificación, resumen o enlazado mediante IA;

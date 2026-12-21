@@ -91,11 +91,14 @@ export function createDraft(
 
 export function classifyDraft(
   draft: CaptureDraft,
-  classification: { type: string; concepts: string[] },
+  classification: { title?: string; type: string; concepts: string[] },
 ): CaptureDraft {
   if (draft.status !== 'preview') throw new Error('capture_not_in_preview');
   const type = classification.type.replace(/\s+/gu, ' ').trim();
   if (type === '') throw new Error('empty_capture_type');
+  const title = (classification.title ?? draft.reference.title).replace(/\s+/gu, ' ').trim();
+  if (title === '') throw new Error('empty_capture_title');
+  if (title.length > 4_096) throw new Error('capture_title_too_long');
   const namedConcepts = new Map<string, string>();
   for (const entry of classification.concepts) {
     const value = entry.replace(/\s+/gu, ' ').trim();
@@ -104,7 +107,10 @@ export function classifyDraft(
     }
   }
   const concepts = [...namedConcepts.values()];
-  return { ...draft, classification: { type, concepts } };
+  if (concepts.length > 24 || concepts.some((value) => value.length > 200)) {
+    throw new Error('invalid_capture_concepts');
+  }
+  return { ...draft, reference: { ...draft.reference, title }, classification: { type, concepts } };
 }
 
 export function confirmDraft(draft: CaptureDraft): CaptureDraft {

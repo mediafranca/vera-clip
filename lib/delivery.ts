@@ -27,6 +27,16 @@ export interface ResolvedAsset {
 
 type Fetcher = typeof fetch;
 
+export class CaptureRejected extends Error {}
+
+async function captureAccepted(response: Response): Promise<boolean> {
+  if ([409, 413, 422].includes(response.status)) {
+    const body = await response.json().catch(() => null) as { error?: unknown } | null;
+    throw new CaptureRejected(typeof body?.error === 'string' ? body.error : `VERA: ${response.status}`);
+  }
+  return response.ok;
+}
+
 function captureKindToServerKind(kind: CaptureKind): string {
   return kind === 'page' ? 'article' : 'selection';
 }
@@ -38,7 +48,7 @@ function envelopeJson(draft: CaptureDraft, resolved: ResolvedAsset[]) {
     requestId: crypto.randomUUID(),
     idempotencyKey: draft.id,
     kind: captureKindToServerKind(draft.kind),
-    title: draft.source.title,
+    title: draft.reference.title,
     url: draft.source.url,
     capturedAt: draft.source.capturedAt,
     content: draft.content,
@@ -63,7 +73,8 @@ function envelopeJson(draft: CaptureDraft, resolved: ResolvedAsset[]) {
 async function readCaptureSchema(response: Response): Promise<CaptureSchema> {
   if (!response.ok) throw new Error(`capture_schema_${response.status}`);
   const schema = await response.json() as CaptureSchema;
-  if (!Array.isArray(schema.types) || typeof schema.defaultType !== 'string') {
+  if (!Array.isArray(schema.types) || schema.types.some((type) => typeof type !== 'string' || !type.trim())
+    || typeof schema.defaultType !== 'string' || !schema.defaultType.trim()) {
     throw new Error('invalid_capture_schema');
   }
   return schema;
@@ -165,7 +176,7 @@ export async function deliverLocally(
   const response = await fetcher(`${target.baseUrl.replace(/\/$/, '')}/captures`, {
     method: 'POST', headers, body,
   });
-  return response.ok;
+  return captureAccepted(response);
 }
 
 export async function deliverRemotely(
@@ -184,5 +195,5 @@ export async function deliverRemotely(
     `${baseUrl}/v/${encodeURIComponent(target.installationId)}/captures`,
     { method: 'POST', headers, body },
   );
-  return response.ok;
+  return captureAccepted(response);
 }

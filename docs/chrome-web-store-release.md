@@ -27,7 +27,7 @@ published and submitted revision states while omitting the store public key.
 5. Upload the verified package:
 
    ```sh
-   npm run store:upload -- .output/vera-clip-<version>-chrome.zip --confirm-upload
+   npm run store:upload -- dist/vera-clip-chrome.zip --confirm-upload
    ```
 
 6. Poll `npm run store:status` until the upload succeeds.

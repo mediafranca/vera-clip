@@ -35,12 +35,18 @@
   "panelImages": { "message": "$COUNT$ image", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelImagesPlural": { "message": "$COUNT$ images", "placeholders": { "COUNT": { "content": "$1" } } },
   "panelType": { "message": "Type" },
-  "panelConcepts": { "message": "Concepts" },
+  "panelConcepts": {"message": "Concept"},
   "panelConceptsPlaceholder": { "message": "accessibility, design…" },
   "panelConceptsHint": { "message": "Separate with commas." },
   "contextSelection": { "message": "Save selection to VERA" },
   "contextArticle": { "message": "Save article to VERA" },
   "deliveredLocal": { "message": "Saved to your VERA." },
   "deliveredRelay": { "message": "Saved via VERA Conecta." },
-  "deliveryQueued": { "message": "VERA is unavailable. The capture has been queued." }
+  "deliveryQueued": { "message": "VERA is unavailable. The capture has been queued." },
+  "panelHeading": {"message": "Review capture"},
+  "panelTitle": {"message": "Page title in VERA"},
+  "panelTitleRequired": {"message": "Enter a title for the page."},
+  "panelContent": {"message": "Content to save"},
+  "panelTypeHint": {"message": "Available types are defined by your VERA."},
+  "panelConceptsLimit": {"message": "Use up to 24 concepts of 200 characters each."}
 }

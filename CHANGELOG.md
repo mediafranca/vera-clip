@@ -1,5 +1,12 @@
 # Changelog · Registro de cambios
 
+## [0.6.0] — 2026-12-20
+
+- Review a new page's title, choose a type from a dropdown, and add comma-separated concepts before saving.
+- Preserve paragraph boundaries, nested lists, tables and code in extracted Markdown.
+- With the matching VERA update, append each article or selection as a dated block tree on the source page; retries remain idempotent.
+- Display permanent capture refusals for correction instead of queueing them as connectivity failures.
+
 ## [0.5.2] — 2026-12-15
 
 - **Firefox and Zen context menu**: rebuild capture actions on every browser

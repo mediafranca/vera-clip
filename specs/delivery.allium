@@ -182,6 +182,11 @@ surface SalidaDelClipper {
         -- La persona puede ver y retirar cada captura pendiente. La cola no
         -- convierte un gesto fallido en una entrega silenciosa e indefinida.
 
+    @guarantee UnRechazoNoSeDisfrazaDeDesconexion
+        -- Si VERA rechaza el tipo, tamaño o contenido, la previsualización
+        -- muestra el motivo y conserva la ficha para corregirla. No se añade
+        -- a una cola de reintentos que no puede resolver ese rechazo.
+
     @guarantee LaRutaLocalTienePrioridad
         -- Cuando la Vera escogida corre en el mismo equipo, la captura entra
         -- directamente por localhost. El relay sólo se intenta cuando esa Vera

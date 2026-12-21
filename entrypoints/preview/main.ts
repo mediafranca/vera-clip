@@ -1,5 +1,6 @@
+import { setCaptureTypes } from '../../lib/preview';
 import { classifyDraft, confirmDraft, type CaptureSchema } from '../../lib/domain';
-import { deliverLocally, deliverRemotely } from '../../lib/delivery';
+import { CaptureRejected, deliverLocally, deliverRemotely } from '../../lib/delivery';
 import {
   discardPreview,
   getLocalDelivery,
@@ -11,8 +12,11 @@ import './style.css';
 
 const source = document.querySelector<HTMLParagraphElement>('#source')!;
 const content = document.querySelector<HTMLTextAreaElement>('#content')!;
-const type = document.querySelector<HTMLInputElement>('#type')!;
-const types = document.querySelector<HTMLDataListElement>('#types')!;
+const title = document.querySelector<HTMLInputElement>('#title')!;
+const type = document.querySelector<HTMLSelectElement>('#type')!;
+for (const label of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
+  label.textContent = browser.i18n.getMessage(label.dataset.i18n!);
+}
 const concepts = document.querySelector<HTMLInputElement>('#concepts')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const confirm = document.querySelector<HTMLButtonElement>('#confirm')!;
@@ -27,13 +31,12 @@ if (!draft) {
   const kind = browser.i18n.getMessage(draft.reference.kind === 'academic-article' ? 'referenceAcademic' : 'referenceWeb');
   source.textContent = `${kind} · ${draft.source.title} · ${draft.source.url}`;
   content.value = draft.content;
-  type.value = draft.classification?.type || 'Referencia';
+  title.value = draft.reference.title;
+  setCaptureTypes(type);
   concepts.value = draft.classification?.concepts.join(', ') || '';
   void browser.runtime.sendMessage({ type: 'capture-schema' }).then((schema: CaptureSchema | null) => {
     if (!schema) return;
-    types.replaceChildren(...schema.types.map((value) => {
-      const option = document.createElement('option'); option.value = value; return option;
-    }));
+    setCaptureTypes(type, schema);
   }).catch(() => undefined);
 }
 
@@ -47,10 +50,17 @@ configure.addEventListener('click', () => void browser.runtime.openOptionsPage()
 confirm.addEventListener('click', async () => {
   if (!draft) return;
   confirm.disabled = true;
-  const pending = confirmDraft(classifyDraft(draft, {
-    type: type.value,
-    concepts: concepts.value.split(',').map((one) => one.trim()),
-  }));
+  let pending;
+  try {
+    pending = confirmDraft(classifyDraft(draft, {
+      title: title.value, type: type.value, concepts: concepts.value.split(','),
+    }));
+  } catch (error) {
+    const key = error instanceof Error && error.message === 'invalid_capture_concepts' ? 'panelConceptsLimit' : 'panelTitleRequired';
+    status.textContent = browser.i18n.getMessage(key);
+    confirm.disabled = false;
+    return;
+  }
   const local = await getLocalDelivery();
   if (local) {
     try {
@@ -59,7 +69,9 @@ confirm.addEventListener('click', async () => {
         await discardPreview();
         return;
       }
-    } catch { /* La Vera directa no está disponible: conservar abajo. */ }
+    } catch (error) {
+      if (error instanceof CaptureRejected) { status.textContent = error.message; confirm.disabled = false; return; }
+    }
   }
   const remote = await getRemoteDelivery();
   if (remote) {
@@ -69,7 +81,9 @@ confirm.addEventListener('click', async () => {
         await discardPreview();
         return;
       }
-    } catch { /* El relay tampoco está disponible: conservar abajo. */ }
+    } catch (error) {
+      if (error instanceof CaptureRejected) { status.textContent = error.message; confirm.disabled = false; return; }
+    }
   }
   await queuePending(pending);
   status.textContent = 'Vera no está disponible. La captura quedó pendiente en este navegador.';
